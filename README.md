@@ -8,20 +8,17 @@
 ### Word, Excel and PowerPoint for code and AI.
 
 One binary that converts, edits, renders and checks Office documents.<br>
-No Office install. No UI. No network.
+No Office install. No UI. Your files stay on your machine.
 
-[Quick start](#quick-start) · [Format conversion](#format-conversion) · [AI editor](#ai-editor) · [Use with MCP](#use-with-mcp) · [简体中文](README.zh-CN.md)
+[Install](#install) · [Quick start](#quick-start) · [Format conversion](#format-conversion) · [AI editor](#ai-editor) · [Use with MCP](#use-with-mcp) · [Pricing](#pricing) · [officeapi.ai](https://officeapi.ai/) · [简体中文](README.zh-CN.md)
 
-![Platforms](https://img.shields.io/badge/platforms-Windows%20·%20macOS%20·%20Linux%20·%20Android%20·%20iOS%20·%20HarmonyOS-2F5BE0?style=flat-square&labelColor=161B25)
+![CLI and MCP](https://img.shields.io/badge/CLI%20%26%20MCP-macOS%20(Apple%20silicon)-2F5BE0?style=flat-square&labelColor=161B25)
+![SDK](https://img.shields.io/badge/SDK-Windows%20·%20macOS%20·%20Linux%20·%20Android%20·%20iOS%20·%20HarmonyOS-2F5BE0?style=flat-square&labelColor=161B25)
 ![Interfaces](https://img.shields.io/badge/interfaces-CLI%20·%20MCP-2F5BE0?style=flat-square&labelColor=161B25)
 ![Scripting](https://img.shields.io/badge/scripting-Office.js-2F5BE0?style=flat-square&labelColor=161B25)
 ![Formats](https://img.shields.io/badge/input%20formats-33-2F5BE0?style=flat-square&labelColor=161B25)
 
 </div>
-
-https://github.com/user-attachments/assets/70b0fe61-b7dc-4e41-944a-68b4462df840
-
-<p align="center"><sub>Convert legacy and WPS files in bulk, let AI edit a user's own deck in Office.js, and watch it check and fix its own layout.</sub></p>
 
 ## What it does
 
@@ -50,6 +47,25 @@ A headless editor built for AI. The AI writes Office.js, the API it already know
 
 ![Architecture: AI agents, business systems and apps call OfficeAPI over MCP or the command line and get Office files, PDF, OFD, previews and check reports](assets/architecture.png)
 
+## Install
+
+The command line and MCP server run on macOS (Apple silicon). Windows and Linux are coming.
+
+1. Sign up at [officeapi.ai](https://officeapi.ai/account/register/) with Google or GitHub: the 14-day free trial starts right away, no card. Generate a key on your account page.
+2. Install, and paste the key when the installer asks:
+
+   ```sh
+   curl -fsSL https://officeapi.ai/install.sh | sh
+   ```
+
+3. Connect your agent:
+
+   ```sh
+   claude mcp add --scope user officeapi -- officeapi mcp
+   ```
+
+On CI and servers, set `OFFICEAPI_API_KEY` instead of pasting the key. To change the key later, run `officeapi auth login`. The full guide is at [officeapi.ai/docs](https://officeapi.ai/docs/).
+
 ## Quick start
 
 **Convert a file**
@@ -73,7 +89,7 @@ officeapi inspect deck.pptx --json                     # print the issue list
 **Connect it to your AI**
 
 ```sh
-claude mcp add officeapi -- officeapi mcp --stdio
+claude mcp add --scope user officeapi -- officeapi mcp
 ```
 
 Other MCP clients: see [Use with MCP](#use-with-mcp).
@@ -81,7 +97,7 @@ Other MCP clients: see [Use with MCP](#use-with-mcp).
 ## Why OfficeAPI
 
 - **No dependencies.** One binary. No Office, LibreOffice, Java or Python, and no system components other than fonts.
-- **Runs everywhere.** Windows, macOS, Linux, Android, iOS and HarmonyOS. The same engine runs on servers, desktops and phones, so documents can be processed offline on the user's device.
+- **Runs where your documents are.** The command line and MCP server run on macOS (Apple silicon) today; Windows and Linux are coming. The SDK puts the same engine inside your own server, desktop or mobile app on Windows, macOS, Linux, Android, iOS and HarmonyOS, fully offline.
 - **Native and editable.** Output uses Office's own formats: charts keep their data, tables take new rows, templates switch cleanly. The bar is that Office opens the file without a repair prompt.
 - **Edits the original.** No round trip through an intermediate format. Untouched parts are kept as they are; changed parts are changed only where needed.
 - **The AI checks its own work.** Every change returns a preview and a structured issue list (overflow, off-slide, overlap, contrast…), down to the page, the element and the fix.
@@ -150,7 +166,7 @@ Make the table a three-line table, right-align the numbers, highlight the city w
 | --- | --- | --- |
 | **Presentation** | `PowerPoint.run` | All 61 classes and 385 features of the PowerPoint JavaScript API (pinned version); adds charts, gradients, shadows, speaker notes, transitions and animations |
 | **Document** | `Word.run` | All 656 members of Word JavaScript API 1.1–1.9; edits the original file, renders page previews, 8 layout and structure check rules |
-| **Spreadsheet** | `Excel.run` | Works the same way: edits the original workbook, with native formulas, conditional formatting and charts, renders previews, checks for formula errors |
+| **Spreadsheet** (early access) | `Excel.run` | Works the same way: edits the original workbook, with native formulas, conditional formatting and charts, renders previews, checks for formula errors |
 
 ### When you need it
 
@@ -190,7 +206,7 @@ Once someone edits the file by hand in Office, rerunning the full script overwri
 Claude Code:
 
 ```sh
-claude mcp add officeapi -- officeapi mcp --stdio
+claude mcp add --scope user officeapi -- officeapi mcp
 ```
 
 Any other client that supports MCP:
@@ -200,7 +216,7 @@ Any other client that supports MCP:
   "mcpServers": {
     "officeapi": {
       "command": "officeapi",
-      "args": ["mcp", "--stdio"]
+      "args": ["mcp"]
     }
   }
 }
@@ -258,14 +274,21 @@ Every issue comes with the page number and the paragraph or table index, so the 
 | | |
 | --- | --- |
 | **Deliverable** | One binary, no runtime dependencies |
-| **Platforms** | Windows, macOS, Linux, Android, iOS, HarmonyOS |
-| **Interfaces** | Command line, MCP (stdio) |
-| **Deployment** | Servers, intranets, desktop apps, mobile apps; can run fully offline |
+| **Command line and MCP** | macOS (Apple silicon); Windows and Linux are coming |
+| **SDK** | Windows, macOS, Linux, Android, iOS, HarmonyOS; inside servers, intranets, desktop apps and mobile apps |
+| **Network** | Command line and MCP: a subscription check once an hour that sends your key and the program version, never file names or contents; works offline for up to 12 hours. SDK: fully offline |
+
+## Pricing
+
+| | |
+| --- | --- |
+| **Subscription** (command line and MCP) | $10 a month or $100 a year, per person, on all your own machines. 14 days free, no card. [Details](https://officeapi.ai/pricing/) |
+| **SDK licence** (the engine inside your own product) | From $1,199. Email [officeapi@officeapi.ai](mailto:officeapi@officeapi.ai). [Details](https://officeapi.ai/integrate/#sdk) |
 
 ## Benchmarks
 
 | | Result |
 | --- | --- |
-| **Consistency with PowerPoint** | Checked against real PowerPoint on Windows: generated files must open in PowerPoint without a repair prompt; 86 reference scripts (13 of them Microsoft's official samples) run on both sides and the results are compared item by item |
+| **Consistency with PowerPoint** | Checked against real PowerPoint on Windows: generated files must open in PowerPoint without a repair prompt |
 | **Usability for AI** | Claude, using only OfficeAPI, completed 8 typical tasks (deck from an outline, editing an existing deck, charts from data, fixing layout from the issue list, 4:3 to 16:9, inserting images, bulk formatting, long Chinese text layout): all 8 done, US$0.81 in total |
 | **Speed** | A 100-slide deck with 2,000 elements: adding 1,000 elements in one go 0.23 s, saving 0.085 s, rendering a slide 0.22 s, checking all 100 slides 1.8 s (single machine) |
