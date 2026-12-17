@@ -29,17 +29,20 @@ It runs as a command-line tool and as an MCP server (`officeapi mcp`) for Claude
 | pptx, ppt, odp, uop | pptx, odp, uop, pdf, ofd |
 | pdf, ofd | docx, xlsx, pptx, odt, ods, odp, uot, uos, uop, and ofd / pdf |
 
+Formats are always taken from the file extensions. Multi-step routes (for example doc → pdf, pptx → ofd,
+ofd → docx) run automatically.
+
 ## Get started
 
-1. **Start the free trial.** Sign up at [officeapi.ai](https://officeapi.ai/account/register/) with Google or GitHub. The 14-day trial starts right away, with every feature and no card. Create an API key on your account page.
+1. **Start the free trial.** Sign up at [officeapi.ai/account](https://officeapi.ai/account/) with Google or GitHub. The 14-day trial starts right away, no card needed. Create an API key on your account page.
 2. **Install** (macOS and Linux; Windows: see [below](#windows-manual-install)):
 
    ```sh
    curl -fsSL https://officeapi.ai/install.sh | sh
    ```
 
-   The script downloads the build for your system from this repository's Releases, checks it against `SHA256SUMS`, installs `officeapi` into `~/.local/bin`, and installs the font pack it needs for PDF output and rendering.
-3. **Activate**: run `officeapi auth login` and paste your key. On CI and servers, set `OFFICEAPI_API_KEY` instead.
+   The script downloads the build for your system from this repository's Releases, checks it against `SHA256SUMS` and installs `officeapi` into `~/.local/bin`. It does not install fonts: rendering, PDF and OFD output need a 20 MB font pack, which `officeapi` downloads from this repository's Releases the first time it needs it. To get it now, run `officeapi fonts install` (see [Fonts](#fonts)).
+3. **Activate**: run `officeapi auth login` and paste your key, or `officeapi auth login --key <key>`. On CI and servers, set `OFFICEAPI_API_KEY` instead.
 4. **Connect your AI** (Claude Code shown; other clients [here](#mcp-server-setup)):
 
    ```sh
@@ -63,7 +66,8 @@ Check everything with `officeapi info`: it shows the version, licence, fonts and
 
 ## Install
 
-Every release on the [Releases page](https://github.com/officesdk/OfficeAPI/releases) has these files:
+Every OfficeAPI CLI release (tags `v<version>`) on the [Releases page](https://github.com/officesdk/OfficeAPI/releases)
+has these files:
 
 | Platform | File |
 |---|---|
@@ -77,7 +81,7 @@ Every release on the [Releases page](https://github.com/officesdk/OfficeAPI/rele
 
 Each archive contains only the executable (`officeapi`, or `officeapi.exe` on Windows) and a short `README.md`. File
 names carry no version number, so `https://github.com/officesdk/OfficeAPI/releases/latest/download/<file>` always
-points to the latest regular release.
+points to the latest regular release. The font pack is a separate release; see [Fonts](#fonts).
 
 ### macOS and Linux: install script
 
@@ -85,42 +89,55 @@ points to the latest regular release.
 curl -fsSL https://officeapi.ai/install.sh | sh
 ```
 
+To download the script to a temporary file first and run it only if the download succeeded with HTTP status 200:
+
+```sh
+f=$(mktemp) &&
+  status=$(curl --proto '=https' --tlsv1.2 -sS -o "$f" -w '%{http_code}' https://officeapi.ai/install.sh) &&
+  [ "$status" = 200 ] &&
+  sh "$f"
+rm -f "$f"
+```
+
+The script is served directly by officeapi.ai over HTTPS, so this command does not follow redirects. To read the
+script before running it, use `less "$f" && sh "$f"` instead of `sh "$f"`.
+
 The script:
 
 - downloads the archive for your OS and CPU from GitHub Releases and verifies it against `SHA256SUMS`;
 - installs `officeapi` into `~/.local/bin` and tells you how to add that directory to `PATH` if it is not there yet;
-- installs the font pack okfont-basic-v1 into `~/.local/fonts/okfont-basic-v1`, where `officeapi` finds it without
-  any setup (see [Fonts](#fonts));
 - on Linux, checks the system before downloading: musl-based systems (Alpine) and glibc older than 2.30 are rejected,
-  and a missing `libfontconfig.so.1` / `libfreetype.so.6` produces a warning with the install command.
+  and a missing `libfontconfig.so.1` / `libfreetype.so.6` produces a warning with the install command;
+- does not install fonts. `officeapi` downloads them the first time it needs them, or run `officeapi fonts install`
+  (see [Fonts](#fonts)).
 
 Environment variables (set them for `sh`, for example `curl -fsSL https://officeapi.ai/install.sh | OFFICEAPI_VERSION=2612 sh`):
 
 | Variable | Default | Meaning |
 |---|---|---|
-| `OFFICEAPI_VERSION` | `latest` | `latest`: the latest regular release. A full version such as `2612.0.1` (or an exception fix such as `2612.0.2-rc.1`): exactly that release. A month `YYMM` such as `2612`: the newest release whose version month is at most that month, including exception fixes. See [Versions](#versions-pinning-and-upgrades). |
+| `OFFICEAPI_VERSION` | `latest` | `latest`: the latest regular release. A full version such as `2612.1.0` (or an exception fix such as `2612.1.1-rc.1`): exactly that release. A month `YYMM` such as `2612`: the newest release whose version month is at most that month, including exception fixes. See [Versions](#versions-pinning-and-upgrades). |
 | `OFFICEAPI_INSTALL_DIR` | `~/.local/bin` | Install directory |
-| `OFFICEAPI_SKIP_FONTS` | unset | `1` skips the font pack |
+| `OFFICEAPI_GITHUB_REPO` | `officesdk/OfficeAPI` | Repository to download from |
+| `OFFICEAPI_DOWNLOAD_URL` | `https://github.com/<repo>/releases` | Download base, for mirrors |
 | `OFFICEAPI_SKIP_ENV_CHECK` | unset | `1` skips the Linux system checks |
 
-`sh -s -- --print-version` only prints which version would be installed.
+When a full version is requested, the script also checks that the downloaded executable reports that version before
+installing it. `sh -s -- --print-version` (or `sh "$f" --print-version`) only prints which version would be installed.
 
 ### macOS and Linux: manual install
 
 ```sh
 FILE=officeapi-linux-x86_64.tar.gz          # pick the file for your platform
-BASE=https://github.com/officesdk/OfficeAPI/releases/latest/download   # or .../releases/download/v2612.0.1
-curl -fsSLO "$BASE/$FILE"
-curl -fsSLO "$BASE/SHA256SUMS"
+BASE=https://github.com/officesdk/OfficeAPI/releases/latest/download   # or .../releases/download/v2612.1.0
 
-# Verify: prints "<file>: OK"
-grep " $FILE\$" SHA256SUMS | sha256sum -c -           # Linux
-grep " $FILE\$" SHA256SUMS | shasum -a 256 -c -       # macOS
-
-tar -xzf "$FILE" officeapi
-mkdir -p ~/.local/bin
-mv officeapi ~/.local/bin/
-officeapi --version
+# Each step runs only if the previous one succeeded; nothing is installed unless the checksum matches.
+curl -fsSLO "$BASE/$FILE" &&
+  curl -fsSLO "$BASE/SHA256SUMS" &&
+  grep " $FILE\$" SHA256SUMS >"$FILE.sha256" &&
+  { sha256sum -c "$FILE.sha256" 2>/dev/null || shasum -a 256 -c "$FILE.sha256"; } &&
+  tar -xzf "$FILE" officeapi &&
+  mkdir -p ~/.local/bin && mv officeapi ~/.local/bin/ &&
+  ~/.local/bin/officeapi --version
 ```
 
 If `officeapi` is not found, add the directory to `PATH`, for example in `~/.zshrc` (macOS) or `~/.bashrc` /
@@ -132,23 +149,29 @@ export PATH="$HOME/.local/bin:$PATH"
 
 ### Windows: manual install
 
-In PowerShell (use `officeapi-windows-aarch64.zip` on ARM64):
+The install script does not install on Windows; it points to the zip archives on the Releases page. In PowerShell (use `officeapi-windows-aarch64.zip` on ARM64):
 
 ```powershell
-$File = "officeapi-windows-x86_64.zip"
-$Base = "https://github.com/officesdk/OfficeAPI/releases/latest/download"
-Invoke-WebRequest "$Base/$File" -OutFile $File
-Invoke-WebRequest "$Base/SHA256SUMS" -OutFile SHA256SUMS
+# Paste the whole block: any failure, including a checksum mismatch, stops it before anything is installed.
+& {
+  $ErrorActionPreference = "Stop"
+  $File = "officeapi-windows-x86_64.zip"
+  $Base = "https://github.com/officesdk/OfficeAPI/releases/latest/download"
+  Invoke-WebRequest "$Base/$File" -OutFile $File
+  Invoke-WebRequest "$Base/SHA256SUMS" -OutFile SHA256SUMS
 
-# Verify: both lines must show the same hash
-(Get-FileHash $File -Algorithm SHA256).Hash.ToLower()
-(Select-String -Path SHA256SUMS -Pattern " $File$").Line.Split(" ")[0]
+  $Line = Select-String -Path SHA256SUMS -Pattern " $([regex]::Escape($File))$"
+  if (-not $Line) { throw "SHA256SUMS has no entry for $File" }
+  $Expected = $Line.Line.Split(" ")[0]
+  $Actual = (Get-FileHash $File -Algorithm SHA256).Hash.ToLower()
+  if ($Actual -ne $Expected) { throw "SHA-256 mismatch for ${File}: $Actual, expected $Expected" }
 
-# Extract to a folder of your choice and add it to the user PATH
-$Dir = "$env:LOCALAPPDATA\Programs\OfficeAPI"
-Expand-Archive $File -DestinationPath $Dir -Force
-$UserPath = [Environment]::GetEnvironmentVariable("Path", "User")
-[Environment]::SetEnvironmentVariable("Path", "$UserPath;$Dir", "User")
+  # Extract to a folder of your choice and add it to the user PATH
+  $Dir = "$env:LOCALAPPDATA\Programs\OfficeAPI"
+  Expand-Archive $File -DestinationPath $Dir -Force
+  $UserPath = [Environment]::GetEnvironmentVariable("Path", "User")
+  [Environment]::SetEnvironmentVariable("Path", "$UserPath;$Dir", "User")
+}
 ```
 
 Open a new terminal and run `officeapi --version`.
@@ -177,71 +200,75 @@ Linux notes:
 The macOS executables are signed and notarized, and the Windows executables are code-signed.
 
 Online activation needs HTTPS access to `https://officeapi.ai` (see [Licensing](#licensing-and-activation)). Offline
-licenses never use the network.
+licenses never use the network. The one-time font download needs access to GitHub, or a mirror (see [Fonts](#fonts)).
 
 ## Fonts
 
-The release archives contain **no fonts**, and OfficeAPI never reads the fonts installed on the system. These
-operations need fonts:
+The release archives contain **no fonts**, and OfficeAPI currently does not use the fonts installed on the system
+(support for your own fonts beyond `OFFICEAPI_FONT_DIR` is not available yet). These operations need fonts:
 
 - converting to PDF or OFD (including OFD → PDF);
 - `officeapi render` and the MCP `render` / `edit_render` tools;
-- layout checks of the AI editor (`edit_inspect`), which measure text with the fonts available;
 - `convert --outline-recognition` (PDF / OFD → pptx / xlsx for PDFs whose text is drawn as outlines).
 
-Without fonts they fail with exit code 1 and the message `no fonts configured`. Other conversions and text extraction
-work without fonts.
+Other conversions and text extraction work without fonts.
 
-The install script sets up the base font pack **okfont-basic-v1** (Carlito, Noto Sans SC, Noto Sans Symbols 2; SIL
-Open Font License). To set it up by hand:
+They use the base font pack **officeapi-fonts-v1** (Carlito, Noto Sans SC, Noto Sans Symbols 2, unmodified; SIL Open
+Font License 1.1; 19.7 MB). It is published as its own release,
+[`officeapi-fonts-v1`](https://github.com/officesdk/OfficeAPI/releases/tag/officeapi-fonts-v1), separate from the
+OfficeAPI releases:
 
 | | |
 |---|---|
-| URL | <https://officeapi.ai/fonts/okfont-basic-v1.zip> |
-| SHA-256 | `2cfbd37c68514d53dd65f008b2ed4039f49442b333b79e21ce29cf05b3ef2a36` |
+| URL | <https://github.com/officesdk/OfficeAPI/releases/download/officeapi-fonts-v1/officeapi-fonts-v1.zip> |
+| Size | 19651829 bytes |
+| SHA-256 | `00c94af83681c0049170bee3c1564fd1095410d639b3d506e6debb4f96fcb799` |
+| Licenses | SIL Open Font License 1.1, included in the archive under `officeapi-fonts-v1/LICENSES/` |
 
-macOS / Linux:
+OfficeAPI installs the pack for you:
+
+- The first command that needs fonts downloads the pack, checks its size and SHA-256 and installs it into your data
+  directory (macOS `~/Library/Application Support/officeapi/fonts/`, Linux `$XDG_DATA_HOME/officeapi/fonts/` or
+  `~/.local/share/officeapi/fonts/`, Windows `%LOCALAPPDATA%\officeapi\fonts\`; `OFFICEAPI_DATA_DIR` moves it), then
+  continues. Progress goes to stderr.
+- The MCP server downloads in the background: the first call that needs fonts returns the error kind
+  `fonts_downloading` with a hint to retry. Retry it about 30 seconds later; no restart is needed.
+- `officeapi fonts install` downloads it right away. `officeapi fonts status` shows where the fonts come from and
+  whether automatic download is on.
+- `OFFICEAPI_FONT_AUTO_DOWNLOAD=0` turns the automatic download off. `OFFICEAPI_FONT_URL` points at another mirror
+  (also `http://` for intranet mirrors); the size and SHA-256 are still checked. Proxies come from `HTTPS_PROXY` /
+  `ALL_PROXY` / `NO_PROXY`. Nothing but the font pack download is sent.
+
+On a machine without access to GitHub, download the zip elsewhere, copy it over and install it from the file (the size
+and SHA-256 are checked the same way):
 
 ```sh
-mkdir -p ~/.local/share/officeapi/fonts && cd ~/.local/share/officeapi/fonts
-curl -fsSLO https://officeapi.ai/fonts/okfont-basic-v1.zip
-echo "2cfbd37c68514d53dd65f008b2ed4039f49442b333b79e21ce29cf05b3ef2a36  okfont-basic-v1.zip" | sha256sum -c -
-#   (macOS: use "shasum -a 256 -c -" instead of "sha256sum -c -")
-unzip -q okfont-basic-v1.zip          # creates okfont-basic-v1/
-export OFFICEAPI_FONT_DIR="$HOME/.local/share/officeapi/fonts/okfont-basic-v1"   # add to your shell profile
-```
-
-Windows (PowerShell):
-
-```powershell
-$Fonts = "$env:LOCALAPPDATA\OfficeAPI\fonts"
-New-Item -ItemType Directory -Force $Fonts | Out-Null
-Invoke-WebRequest https://officeapi.ai/fonts/okfont-basic-v1.zip -OutFile "$Fonts\okfont-basic-v1.zip"
-(Get-FileHash "$Fonts\okfont-basic-v1.zip" -Algorithm SHA256).Hash.ToLower()   # compare with the SHA-256 above
-Expand-Archive "$Fonts\okfont-basic-v1.zip" -DestinationPath $Fonts -Force
-[Environment]::SetEnvironmentVariable("OFFICEAPI_FONT_DIR", "$Fonts\okfont-basic-v1", "User")
+officeapi fonts install --archive officeapi-fonts-v1.zip
 ```
 
 How fonts are found:
 
-1. `../fonts/okfont-basic-v1` or `fonts/okfont-basic-v1` next to the executable (where the install script puts it);
+1. `../fonts/officeapi-fonts-v1` or `fonts/officeapi-fonts-v1` next to the executable (the plugin package layout);
 2. otherwise `OFFICEAPI_FONT_DIR`. It can list several directories, separated by `:` on macOS / Linux and `;` on
    Windows; earlier directories take precedence. Directories are searched recursively for ttf / ttc / otf / otc files.
-   One of them must contain okfont-basic-v1. You can add your own fonts (for example the fonts your documents use) in
-   further directories.
+   Use it to add your own fonts (for example the fonts your documents use);
+3. then the pack installed in the data directory (`officeapi fonts install` or the automatic download).
 
-When the font pack sits next to the executable, `OFFICEAPI_FONT_DIR` is not read. To measure and render with your
-documents' own fonts, move `~/.local/fonts/okfont-basic-v1` elsewhere and list both directories in
-`OFFICEAPI_FONT_DIR`. Text in a font OfficeAPI does not have is measured with a substitute, and the layout check
-reports it as `font-fallback`.
+Without usable fonts the commands that need them fail with exit code 1 (`kind` `fonts_missing`, or
+`fonts_unavailable` when the download fails) and say what to do.
 
 `officeapi info` shows the font status. A directory listed in `OFFICEAPI_FONT_DIR` that does not exist is an error
 (exit code 1).
 
 ## Licensing and activation
 
+OfficeAPI is proprietary software; its use is governed by the [OfficeAPI Terms of Service](https://officeapi.ai/terms/)
+(see [LICENSE](LICENSE)). Notices for the open-source components in the binaries are attached to a release as
+`THIRD_PARTY_NOTICES.txt` once they are fully generated, and are available on request from <officeapi@officeapi.ai>.
+
 The release builds need a license for every capability command. `officeapi --help`, `officeapi --version`,
-`officeapi info` (without a file), `officeapi auth ...` and the MCP `capabilities` tool work without one.
+`officeapi info` (without a file), `officeapi auth ...`, `officeapi fonts ...` and the MCP `capabilities` tool work
+without one.
 
 | Capability | Commands and MCP tools |
 |---|---|
@@ -262,9 +289,10 @@ There are two kinds of license.
    ```
 
    The key is checked with the license service before it is saved (if the service cannot be reached, the key is
-   saved anyway, the command exits with code 53, and activation completes on the next call that reaches it). It is stored in `credentials.json` in the
-   configuration directory (`OFFICEAPI_CONFIG_DIR`, else `$XDG_CONFIG_HOME/officeapi`, else `%APPDATA%\officeapi` on
-   Windows, else `~/.config/officeapi`). On macOS / Linux the file must be readable only by you (mode 0600).
+   saved anyway, the command exits with code 53, and activation completes on the next call that reaches it). It is
+   stored in `credentials.json` in the configuration directory (`OFFICEAPI_CONFIG_DIR`, else
+   `$XDG_CONFIG_HOME/officeapi`, else `%APPDATA%\officeapi` on Windows, else `~/.config/officeapi`). On macOS / Linux
+   the file must be readable only by you (mode 0600).
 3. In CI and containers, set the environment variable `OFFICEAPI_API_KEY` instead; it takes precedence over the saved
    key.
 
@@ -273,21 +301,18 @@ How it works:
 - OfficeAPI exchanges the key for a short-lived license certificate at `https://officeapi.ai/api/cli/verify` and
   caches it locally. When the service cannot be reached, the cached certificate keeps working until it expires (at
   most 12 hours).
-- Each version can be used with a subscription for 12 months from its build (release) date. From 30 days before that date the
-  CLI prints a reminder on stderr; after it, the CLI exits with code 3 (`license_version_expired`) and a download
-  link. Upgrade to a newer version to continue.
-- `officeapi auth logout` removes the saved key and the cached certificates.
+- Each version can be used with a subscription for 12 months from its build (release) date. From 30 days before that
+  date the CLI prints a reminder on stderr; after it, the CLI exits with code 3 (`license_version_expired`) and a
+  download link. Upgrade to a newer version to continue.
+- `officeapi auth logout` removes the saved key and the cached online license; offline certificates are kept.
 
 ### Offline license (perpetual)
 
-An offline license is a certificate file (`officeapi-OSC-….okl`) from your order email. It never uses
-the network. It covers every version whose version month (`YYMM`) is not later than the certificate's `maxVersion`,
-permanently.
+An offline license is a certificate file (`officeapi-OSC-….okl`) from your order email. It never uses the network. It
+covers every version whose version month (`YYMM`) is not later than the certificate's `maxVersion`, permanently.
 
 ```sh
 officeapi auth activate officeapi-OSC-XXXX.okl   # validates and saves the certificate(s)
-officeapi auth deactivate OSC-XXXX               # removes one certificate (by OSC number or lid)
-officeapi auth deactivate --yes                  # removes all saved certificates without asking
 ```
 
 In CI and containers you can pass the certificate instead of activating it:
@@ -301,6 +326,17 @@ OfficeAPI uses it and does **not** fall back to the online subscription. To swit
 
 `auth activate` merges the file with certificates saved before (at most 16) and leaves the original file untouched;
 keep it as a backup.
+
+### Removing offline certificates
+
+Removing a certificate stops OfficeAPI from using it on this computer. Keep the original certificate file if you may
+need it again.
+
+```sh
+officeapi auth deactivate OSC-XXXX     # removes one certificate (by OSC number or lid); shows it and asks first
+officeapi auth deactivate              # shows all saved certificates and asks before removing them
+officeapi auth deactivate --yes        # removes all saved certificates without asking
+```
 
 ### Checking the status
 
@@ -365,18 +401,40 @@ Run `officeapi <command> --help` for all options.
 
 ## MCP server setup
 
-`officeapi mcp --stdio` runs an MCP server over stdin / stdout. Tools: `detect`, `convert`, `render`, `extract_text`,
-`capabilities`, plus the AI editing tools `edit_open`, `edit_run`, `edit_outline`, `edit_inspect`, `edit_render`,
-`edit_save`, `edit_api_reference` and `edit_close`.
+`officeapi mcp` runs an MCP server over stdin / stdout (`--stdio` names that transport; it is the only one and may be
+omitted). Tools: `detect`, `convert`, `render`, `extract_text`, `capabilities`, plus the AI editing tools `edit_open`,
+`edit_run`, `edit_outline`, `edit_inspect`, `edit_render`, `edit_save`, `edit_api_reference` and `edit_close`.
+
+| Tool | What it does | Annotations |
+|---|---|---|
+| `detect` | format, encryption and possible conversions of a file | read-only |
+| `convert` | convert between office formats, PDF and OFD; results flag `lossy` / `one_way` | writes a file; replaces one only with `overwrite: true` |
+| `render` | render pages to PNG (inline, or into `out_dir`) | writes PNGs only with `out_dir` |
+| `extract_text` | plain text, paged with `offset` | read-only |
+| `capabilities` | conversion matrix, fonts, license state, allowed roots; needs no license | read-only |
+| `edit_open` | open a document (`path`) or a blank one (`family`: word, excel or slide); returns a `session` | read-only (files) |
+| `edit_run` | run an Office.js script (`Word.run`, `Excel.run`, `PowerPoint.run`) in the session; rolled back on error | changes the session only |
+| `edit_outline`, `edit_inspect`, `edit_render` | structure, layout problems, PNG pages of the edited document | read-only |
+| `edit_save` | save the session as OOXML, ODF, UOF, PDF or OFD of the same family | writes a file; replaces one only with `overwrite: true` |
+| `edit_api_reference` | the supported Office.js API: an index without `topic`, a class with `topic`; answers of at most 20,000 characters, continued with `offset` | read-only |
+| `edit_close` | close the session (unsaved changes are dropped) | |
+
+Every tool carries MCP annotations and a title, and works on local files only (`openWorldHint: false`); the server
+itself contacts officeapi.ai for the subscription check and GitHub once for the font pack. Output directories that do not exist yet are created inside the allowed roots. The server's
+instructions describe the editing workflow: `edit_open` → `edit_run` → `edit_save` (check with `edit_render` /
+`edit_inspect`), reading `edit_api_reference` first.
 
 - **`--root <DIR>`** (repeatable) limits which directories the tools may read and write. The default is the server's
   current directory, which desktop apps do not let you choose, so always pass `--root` there. Relative paths in tool
   calls are resolved against the first root.
 - The server starts without a license. Tools that need one return error code 3 (with a link) or 53. After you run
   `officeapi auth login` in a terminal, the next tool call succeeds; no restart is needed.
-- The server reads the same saved credentials, offline certificates and fonts as the CLI. If you have already run
-  `officeapi auth login` and set `OFFICEAPI_FONT_DIR` system-wide, the `env` block below is optional. Desktop apps
-  often do not inherit variables from your shell profile, so setting them in the MCP config is the reliable way.
+- The server reads the same saved credentials, offline certificates and fonts as the CLI. The first render or PDF /
+  OFD export downloads the font pack in the background and returns `fonts_downloading`; retry about 30 seconds later.
+  Run `officeapi fonts install` beforehand to skip that wait.
+- If you have already run `officeapi auth login`, the `env` block below is optional. Desktop apps often do not inherit
+  variables from your shell profile, so if you set `OFFICEAPI_DATA_DIR`, `OFFICEAPI_FONT_DIR` or `OFFICEAPI_FONT_URL`
+  in your shell, set them in the MCP config too.
 - Use the absolute path of the executable; GUI apps usually do not see your shell `PATH`.
 - `--max-jobs <N>` limits concurrent conversions (default 2).
 
@@ -396,7 +454,6 @@ then restart Claude Desktop:
       "command": "/path/to/officeapi",
       "args": ["mcp", "--stdio", "--root", "/path/to/documents"],
       "env": {
-        "OFFICEAPI_FONT_DIR": "/path/to/okfont-basic-v1",
         "OFFICEAPI_API_KEY": "<your-api-key>"
       }
     }
@@ -420,7 +477,6 @@ root and `${env:NAME}` reads an environment variable:
       "command": "/path/to/officeapi",
       "args": ["mcp", "--stdio", "--root", "${workspaceFolder}"],
       "env": {
-        "OFFICEAPI_FONT_DIR": "/path/to/okfont-basic-v1",
         "OFFICEAPI_API_KEY": "${env:OFFICEAPI_API_KEY}"
       }
     }
@@ -431,20 +487,20 @@ root and `${env:NAME}` reads an environment variable:
 ### Claude Code
 
 ```sh
-claude mcp add officeapi -- officeapi mcp --stdio --root ~/docs
+claude mcp add officeapi -- officeapi mcp --root ~/docs
 ```
 
 Other MCP clients that start stdio servers work the same way: command `officeapi`, arguments
-`mcp --stdio --root <DIR>`.
+`mcp --root <DIR>` (or `mcp --stdio --root <DIR>`).
 
 ## Versions, pinning and upgrades
 
 Versions are calendar versions `YYMM.MINOR.PATCH`: `YYMM` is the UTC year and month of the release, `MINOR` counts
-feature releases and `PATCH` fix releases within that month. Example: `2612.0.0` is the first release of December 2026;
-the next feature release that month would be `2612.1.0`. There is no version for a month without a release.
+feature releases and `PATCH` fix releases within that month. Example: `2612.1.0` is a feature release from December
+2026; a fix release for it in the same month would be `2612.1.1`. There is no version for a month without a release.
 
 - `latest` (`releases/latest`, the install script default) is the newest regular release.
-- Exception fixes such as `2612.0.1-rc.1` are published only for severe problems (security, data loss) on an older
+- Exception fixes such as `2612.1.1-rc.1` are published only for severe problems (security, data loss) on an older
   month line. They are marked as pre-releases and never become `latest`. Install them only if you stay on that month
   line, for example because of an offline license.
 - Installing by month (`OFFICEAPI_VERSION=2612`) picks the newest release whose version month is at most that month,
@@ -455,8 +511,8 @@ Which version to use:
 | You have | Recommendation |
 |---|---|
 | Online subscription | Use `latest` and upgrade regularly: each version works with a subscription for 12 months from its release date. |
-| Offline (perpetual) license | Install by the `maxVersion` month of your certificate (`OFFICEAPI_VERSION=<YYMM>`) or pin a full version. Do not use `latest`: a newer version outside your certificate exits with code 3 (`license_version_not_covered`). If you use a plugin package, turn off automatic plugin updates. |
-| CI pipelines and Dockerfiles | Pin a full version, for example `OFFICEAPI_VERSION=2612.0.1` or `.../releases/download/v2612.0.1/<file>`, and keep `SHA256SUMS` verification. |
+| Offline (perpetual) license | Install by the `maxVersion` month of your certificate (`OFFICEAPI_VERSION=<YYMM>`) or pin a full version. Do not use `latest`: a newer version outside your certificate exits with code 3 (`license_version_not_covered`). |
+| CI pipelines and Dockerfiles | Pin a full version, for example `OFFICEAPI_VERSION=2612.1.0` or `.../releases/download/v2612.1.0/<file>`, and keep `SHA256SUMS` verification. Run `officeapi fonts install` in the image build so the first job does not download fonts. |
 
 To upgrade, run the install script again (or download the new archive and replace the executable), then check
 `officeapi --version`. Saved credentials, certificates and fonts are kept.
@@ -471,7 +527,7 @@ to the previous version.
 | Code | Meaning | `kind` in `--json` output |
 |---|---|---|
 | 0 | Success | — |
-| 1 | General failure: read / write error, no fonts configured, conversion failed, script failed, internal license check error | `failed`, `script_failed`, `build_invalid`, `license_error` |
+| 1 | General failure: read / write error, no usable fonts or font download failed, conversion failed, script failed, internal license check error | `failed`, `fonts_missing`, `fonts_unavailable`, `script_failed`, `build_invalid`, `license_error` |
 | 2 | Invalid command-line arguments | `usage` |
 | 3 | The license needs your attention (not activated, key invalid or revoked, trial or subscription ended, payment failed, account disabled, plan lacks the capability, wrong system clock, this version expired, offline certificate invalid / revoked / not covering this version). The message includes a link. | `license_not_activated`, `license_key_invalid`, `license_key_revoked`, `license_trial_ended`, `license_subscription_ended`, `license_payment_failed`, `license_account_disabled`, `license_not_in_plan`, `license_clock_wrong`, `license_version_expired`, `license_test_key`, `license_credentials_insecure`, `license_invalid`, `license_revoked`, `license_wrong_product`, `license_version_not_covered`, `license_source_unreadable` |
 | 10 | Invalid input or arguments: content does not match the extension, output has no extension or is a directory, output already exists, script calls the wrong document type, more than 16 offline certificates | `invalid_input`, `path_denied`, `license_too_many_certificates` |
@@ -481,18 +537,25 @@ to the previous version.
 
 On failure, stderr shows `error: <message>`, often followed by `hint: <what to do>` and `see: <link>`.
 
-### `no fonts configured`
+### Fonts missing or not downloaded
 
-Font-dependent commands (to PDF / OFD, `render`, `--outline-recognition`) exit with code 1. Set
-`OFFICEAPI_FONT_DIR` to the `okfont-basic-v1` directory as described in [Fonts](#fonts), then check with
-`officeapi info`. For MCP clients, set the variable in the server's `env` block.
+Font-dependent commands (to PDF / OFD, `render`, `--outline-recognition`) exit with code 1 when no usable fonts are
+found (`fonts_missing`) or the download failed (`fonts_unavailable`). Run `officeapi fonts status` to see where fonts
+come from and whether automatic download is on, then:
+
+- run `officeapi fonts install`;
+- no access to GitHub: set `OFFICEAPI_FONT_URL` to a mirror of `officeapi-fonts-v1.zip`, or copy the zip over and run
+  `officeapi fonts install --archive officeapi-fonts-v1.zip`;
+- behind a proxy: set `HTTPS_PROXY` (see [below](#exit-code-53-and-proxies)).
+
+Over MCP, `fonts_downloading` means the download is running; retry the call about 30 seconds later.
 
 ### License errors
 
 - `license_not_activated`: run `officeapi auth login`, set `OFFICEAPI_API_KEY`, or activate an offline certificate.
 - `license_trial_ended` / `license_subscription_ended` / `license_payment_failed`: subscribe or renew on the website;
   the key stays the same.
-- `license_not_in_plan`: your plan does not include the capability (for example AI editing); upgrade at
+- `license_not_in_plan`: your plan does not include the capability (for example AI editing); see
   <https://officeapi.ai/pricing/>.
 - `license_version_expired` (subscription) or `license_version_not_covered` (offline): install a version that is
   covered; the message links to it.
@@ -533,15 +596,19 @@ it again from the Releases page.
 
 | | |
 |---|---|
-| **Subscription** (command line and MCP) | $10 a month or $100 a year, per person, on all your own machines. 14 days free, no card. [Details](https://officeapi.ai/pricing/) |
-| **SDK licence** (the engine inside your own product) | Internal $1,199, Distribution $3,599. [Details](https://officeapi.ai/integrate/#sdk) |
+| **Subscription** (command line and MCP) | $10 a month or $100 a year, per person. 14 days free, no card. [Details](https://officeapi.ai/pricing/) |
+| **SDK licence** (the engine inside your own product) | By email: [officeapi@officeapi.ai](mailto:officeapi@officeapi.ai). [Details](https://officeapi.ai/pricing/) |
 | **Offline (perpetual) licence** | For machines that cannot reach the internet. Write to [officeapi@officeapi.ai](mailto:officeapi@officeapi.ai). |
 
 ## Support and links
 
-- Support: [officeapi@officeapi.ai](mailto:officeapi@officeapi.ai)
+- Website: <https://officeapi.ai/>
 - Documentation: <https://officeapi.ai/docs/>
 - Account and API keys: <https://officeapi.ai/account/>
 - Plans and pricing: <https://officeapi.ai/pricing/>
-- Downloads: <https://officeapi.ai/download/> (all releases), `https://officeapi.ai/download/cli/<YYMM>` (by month)
-- Terms: <https://officeapi.ai/terms/>
+- Downloads: [Releases](https://github.com/officesdk/OfficeAPI/releases); install script `https://officeapi.ai/install.sh`
+- Font pack: [release `officeapi-fonts-v1`](https://github.com/officesdk/OfficeAPI/releases/tag/officeapi-fonts-v1)
+- Terms: <https://officeapi.ai/terms/> ([LICENSE](LICENSE)); privacy: <https://officeapi.ai/privacy/>; third-party
+  notices: see [Licensing and activation](#licensing-and-activation)
+- Support: [officeapi@officeapi.ai](mailto:officeapi@officeapi.ai) ([SUPPORT.md](SUPPORT.md)); security reports:
+  [SECURITY.md](SECURITY.md)
