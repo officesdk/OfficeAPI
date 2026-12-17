@@ -41,7 +41,7 @@ ofd → docx) run automatically.
    curl -fsSL https://officeapi.ai/install.sh | sh
    ```
 
-   The script downloads the build for your system from this repository's Releases, checks it against `SHA256SUMS` and installs `officeapi` into `~/.local/bin`. It does not install fonts: rendering, PDF and OFD output need a 20 MB font pack, which `officeapi` downloads from this repository's Releases the first time it needs it. To get it now, run `officeapi fonts install` (see [Fonts](#fonts)).
+   The script downloads the build for your system from this repository's Releases, checks it against `SHA256SUMS` and installs `officeapi` into `~/.local/bin`. It does not install fonts. Then run `officeapi fonts install` once: it downloads the 20 MB font pack that rendering, PDF / OFD output and layout checks use (see [Fonts](#fonts)).
 3. **Activate**: run `officeapi auth login` and paste your key, or `officeapi auth login --key <key>`. On CI and servers, set `OFFICEAPI_API_KEY` instead.
 4. **Connect your AI** (Claude Code shown; other clients [here](#mcp-server-setup)):
 
@@ -108,8 +108,7 @@ The script:
 - installs `officeapi` into `~/.local/bin` and tells you how to add that directory to `PATH` if it is not there yet;
 - on Linux, checks the system before downloading: musl-based systems (Alpine) and glibc older than 2.30 are rejected,
   and a missing `libfontconfig.so.1` / `libfreetype.so.6` produces a warning with the install command;
-- does not install fonts. `officeapi` downloads them the first time it needs them, or run `officeapi fonts install`
-  (see [Fonts](#fonts)).
+- does not install fonts. Run `officeapi fonts install` once afterwards (see [Fonts](#fonts)).
 
 Environment variables (set them for `sh`, for example `curl -fsSL https://officeapi.ai/install.sh | OFFICEAPI_VERSION=2612 sh`):
 
@@ -233,6 +232,8 @@ OfficeAPI installs the pack for you:
   continues. Progress goes to stderr.
 - The MCP server downloads in the background: the first call that needs fonts returns the error kind
   `fonts_downloading` with a hint to retry. Retry it about 30 seconds later; no restart is needed.
+- Layout checks (`inspect()` in scripts, MCP `edit_inspect`) do not download the pack yet: without it they fail with
+  `no font manager`. Run `officeapi fonts install` once after installing.
 - `officeapi fonts install` downloads it right away. `officeapi fonts status` shows where the fonts come from and
   whether automatic download is on.
 - `OFFICEAPI_FONT_AUTO_DOWNLOAD=0` turns the automatic download off. `OFFICEAPI_FONT_URL` points at another mirror
@@ -549,6 +550,9 @@ come from and whether automatic download is on, then:
 - behind a proxy: set `HTTPS_PROXY` (see [below](#exit-code-53-and-proxies)).
 
 Over MCP, `fonts_downloading` means the download is running; retry the call about 30 seconds later.
+
+A layout check (`inspect()` in a script, or MCP `edit_inspect`) that fails with `no font manager` also means the font
+pack is not installed yet: run `officeapi fonts install`, then run the check again.
 
 ### License errors
 
