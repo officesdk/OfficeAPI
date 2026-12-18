@@ -265,7 +265,7 @@ Without usable fonts the commands that need them fail with exit code 1 (`kind` `
 
 OfficeAPI is proprietary software; its use is governed by the [OfficeAPI Terms of Service](https://officeapi.ai/terms/)
 (see [LICENSE](LICENSE)). Notices for the open-source components in the binaries are attached to a release as
-`THIRD_PARTY_NOTICES.txt` once they are fully generated, and are available on request from <officeapi@officeapi.ai>.
+`THIRD_PARTY_NOTICES.txt` once they are fully generated, and are available on request from <help@officeapi.ai>.
 
 The release builds need a license for every capability command. `officeapi --help`, `officeapi --version`,
 `officeapi info` (without a file), `officeapi auth ...`, `officeapi fonts ...` and the MCP `capabilities` tool work
@@ -601,8 +601,8 @@ it again from the Releases page.
 | | |
 |---|---|
 | **Subscription** (command line and MCP) | $10 a month or $100 a year, per person. 14 days free, no card. [Details](https://officeapi.ai/pricing/) |
-| **SDK licence** (the engine inside your own product) | By email: [officeapi@officeapi.ai](mailto:officeapi@officeapi.ai). [Details](https://officeapi.ai/pricing/) |
-| **Offline (perpetual) licence** | For machines that cannot reach the internet. Write to [officeapi@officeapi.ai](mailto:officeapi@officeapi.ai). |
+| **SDK licence** (the engine inside your own product) | By email: [help@officeapi.ai](mailto:help@officeapi.ai). [Details](https://officeapi.ai/pricing/) |
+| **Offline (perpetual) licence** | For machines that cannot reach the internet. Write to [help@officeapi.ai](mailto:help@officeapi.ai). |
 
 ## Support and links
 
@@ -614,5 +614,5 @@ it again from the Releases page.
 - Font pack: [release `officeapi-fonts-v1`](https://github.com/officesdk/OfficeAPI/releases/tag/officeapi-fonts-v1)
 - Terms: <https://officeapi.ai/terms/> ([LICENSE](LICENSE)); privacy: <https://officeapi.ai/privacy/>; third-party
   notices: see [Licensing and activation](#licensing-and-activation)
-- Support: [officeapi@officeapi.ai](mailto:officeapi@officeapi.ai) ([SUPPORT.md](SUPPORT.md)); security reports:
+- Support: [help@officeapi.ai](mailto:help@officeapi.ai) ([SUPPORT.md](SUPPORT.md)); security reports:
   [SECURITY.md](SECURITY.md)
