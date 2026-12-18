@@ -5,7 +5,7 @@
 Please report security problems in the OfficeAPI CLI, the OfficeAPI FFI library, the install script or the license
 service privately:
 
-- Email: <officeapi@officeapi.ai>
+- Email: <help@officeapi.ai>
 - or, if it is enabled for this repository, GitHub's private vulnerability reporting (**Security → Report a
   vulnerability**)
 
