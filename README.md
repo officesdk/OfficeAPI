@@ -264,8 +264,8 @@ Without usable fonts the commands that need them fail with exit code 1 (`kind` `
 ## Licensing and activation
 
 OfficeAPI is proprietary software; its use is governed by the [OfficeAPI Terms of Service](https://officeapi.ai/terms/)
-(see [LICENSE](LICENSE)). Notices for the open-source components in the binaries are attached to a release as
-`THIRD_PARTY_NOTICES.txt` once they are fully generated, and are available on request from <help@officeapi.ai>.
+(see [LICENSE](LICENSE)). Notices and license texts for the open-source components in the binaries are in
+[`THIRD_PARTY_NOTICES.txt`](THIRD_PARTY_NOTICES.txt), also at <https://officeapi.ai/third-party-notices.txt>.
 
 The release builds need a license for every capability command. `officeapi --help`, `officeapi --version`,
 `officeapi info` (without a file), `officeapi auth ...`, `officeapi fonts ...` and the MCP `capabilities` tool work
@@ -612,7 +612,7 @@ it again from the Releases page.
 - Plans and pricing: <https://officeapi.ai/pricing/>
 - Downloads: [Releases](https://github.com/officesdk/OfficeAPI/releases); install script `https://officeapi.ai/install.sh`
 - Font pack: [release `officeapi-fonts-v1`](https://github.com/officesdk/OfficeAPI/releases/tag/officeapi-fonts-v1)
-- Terms: <https://officeapi.ai/terms/> ([LICENSE](LICENSE)); privacy: <https://officeapi.ai/privacy/>; third-party
-  notices: see [Licensing and activation](#licensing-and-activation)
+- Terms: <https://officeapi.ai/terms/> ([LICENSE](LICENSE)); privacy: <https://officeapi.ai/privacy/>; open-source
+  licenses: [THIRD_PARTY_NOTICES.txt](THIRD_PARTY_NOTICES.txt) (<https://officeapi.ai/third-party-notices.txt>)
 - Support: [help@officeapi.ai](mailto:help@officeapi.ai) ([SUPPORT.md](SUPPORT.md)); security reports:
   [SECURITY.md](SECURITY.md)
