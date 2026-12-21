@@ -1,8 +1,6 @@
 # Getting help
 
-- **Documentation**: <https://officeapi.ai/docs/>. The [README](README.md) covers installation, fonts, activation, MCP
-  setup and troubleshooting; `officeapi <command> --help` lists every option.
-- **Account, API keys, billing and plans**: <https://officeapi.ai/account/> and <https://officeapi.ai/pricing/>.
+- **Documentation**: <https://officeapi.ai/docs/>; `officeapi <command> --help` lists every option.
 - **Support**: <help@officeapi.ai>. For offline licenses (certificate files, `maxVersion`, renewals) quote your
   certificate number (`OSC-…`).
 - **Bug reports and feature requests**: open an issue in this repository. Include `officeapi --version`, the command
