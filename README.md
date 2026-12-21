@@ -7,7 +7,7 @@
 
 ### Let your AI agent edit PowerPoint, Word and Excel files
 
-A local command-line tool and MCP server. No Microsoft Office, no LibreOffice.
+One binary, no dependencies. No Microsoft Office, no LibreOffice, no browser.
 
 </div>
 
@@ -30,19 +30,21 @@ A local command-line tool and MCP server. No Microsoft Office, no LibreOffice.
 
 ## What it does
 
-- **Edits the file you already have.** Your agent writes Office.js (`PowerPoint.run`, `Word.run`, `Excel.run`);
-  OfficeAPI applies it to the original file. Anything the script did not touch stays as it was.
-- **Renders every page** to PNG or PDF with its own layout engine.
-- **Reports layout problems** in slides and Word documents (text overflow, overlap, off-slide shapes, missing
-  fonts), so the agent can fix them before it hands the file back.
-
-Files are processed on your machine. macOS, Linux and Windows.
+- **Lossless edits** to .pptx, .docx and .xlsx. It changes the original file in place, with no conversion in
+  between. Everything the script did not touch comes back as it was: formatting, tracked changes, comments, charts.
+- **The agent checks its own work.** A built-in layout engine renders every page to PNG or PDF and reports layout
+  problems in slides and Word documents (text overflow, overlap, off-slide shapes, missing fonts), so the agent fixes
+  them before it hands the file back.
+- **Office.js, the API your agent already knows.** The same scripts as a Microsoft Office add-in (`PowerPoint.run`,
+  `Word.run`, `Excel.run`). No new commands to learn.
+- **One binary, no dependencies.** A command-line tool and an MCP server in one file. No Office, LibreOffice,
+  headless browser, Python or Java underneath. Your files stay on your machine. macOS, Linux and Windows.
 
 ## Get started
 
 ```sh
 curl -fsSL https://officeapi.ai/install.sh | sh   # macOS and Linux
-officeapi fonts install                           # once, about 20 MB
+officeapi fonts install                           # optional: fonts your machine is missing (about 20 MB)
 officeapi auth login                              # paste the API key from your officeapi.ai account
 claude mcp add officeapi -- officeapi mcp         # connect Claude Code
 ```
