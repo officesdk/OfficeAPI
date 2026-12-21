@@ -7,8 +7,5 @@ or using them is subject to the OfficeAPI Terms of Service:
 
 No other license is granted. This repository contains documentation only, not the OfficeAPI source code.
 
-Notices and license texts for the open-source components included in the binaries are in THIRD_PARTY_NOTICES.txt in
-this repository and at https://officeapi.ai/third-party-notices.txt.
-
 The base font pack officeapi-fonts-v1, published as a separate release, is not covered by the terms above: it is licensed under the
 SIL Open Font License 1.1, and the license texts are in the LICENSES/ directory inside the archive.
