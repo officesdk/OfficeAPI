@@ -2,46 +2,65 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/logo-dark.svg">
-  <img src="assets/logo-light.svg" alt="OfficeAPI" width="300">
+  <img src="assets/logo-light.svg" alt="OfficeAPI" width="260">
 </picture>
 
-### Word, Excel and PowerPoint for code and AI.
+### Let your AI agent edit the PowerPoint, Word and Excel files you already have
 
-One executable that converts, renders and edits Office documents on your own machine.<br>
-No Microsoft Office, no LibreOffice.
+It changes only what you asked for, keeps tracked changes and comments, and previews slides close to what PowerPoint
+shows. On your machine. No Office needed.
 
-[Get started](#get-started) · [What it does](#what-it-does) · [MCP](#mcp-server-setup) · [Pricing](#pricing) · [Docs](https://officeapi.ai/docs/) · [officeapi.ai](https://officeapi.ai/)
+[Start 14-day free trial](https://officeapi.ai/account/register/) · [Get started](#get-started) · [Pricing](#pricing) · [How it compares](https://officeapi.ai/compare/) · [Docs](https://officeapi.ai/docs/) · [officeapi.ai](https://officeapi.ai/)
+
+Works with Claude Code · Cursor · Claude Desktop · any MCP client · your own scripts
 
 </div>
 
+> "Translate the slide text into German and fix every text box that overflows."
+
+<table>
+  <tr>
+    <th width="50%">After the translation</th>
+    <th width="50%">After the agent's fix</th>
+  </tr>
+  <tr>
+    <td><img src="assets/demo-de-overflow.png" alt="Slide 1 after the German translation: the two-line title runs into the subtitle"></td>
+    <td><img src="assets/demo-de-fixed.png" alt="Slide 1 after the fix: the title has room for two lines and the subtitle is clear"></td>
+  </tr>
+  <tr>
+    <td><code>slide 1 "Title": error text-overflow</code><br>1 of 2 lines fit.</td>
+    <td><code>4 slide(s): 0 error(s), 0 warning(s), 0 info</code></td>
+  </tr>
+</table>
+
+Real renders and layout reports from OfficeAPI 2612.1.0. The deck, the scripts and the reports are in the
+[example (.zip, 1.5 MB)](https://officeapi.ai/demo/officeapi-example.zip): open them in PowerPoint and compare.
+
 ## What it does
 
-- **Convert**: legacy and open formats to OOXML (doc, xls, ppt, rtf, ODF, UOF → docx, xlsx, pptx), Office to PDF and OFD, PDF and OFD back to editable Office documents, PDF ↔ OFD.
-- **Render and read**: render pages to PNG, extract plain text, encrypt and decrypt docx / xlsx / pptx.
-- **Edit with Office.js**: your code or your AI writes standard `Word.run` / `Excel.run` / `PowerPoint.run` scripts, the API large models already know, and OfficeAPI applies them to the original file. Over MCP, the AI can then render the result and get a list of layout issues (text overflow, overlap, off-slide shapes, missing fonts) to fix before it hands the file back.
+- **Your agent writes an Office.js script.** `PowerPoint.run`, `Word.run` and `Excel.run`: Microsoft's JavaScript API
+  for Office add-ins, which large models already know. OfficeAPI applies it to the file you gave it. What the script
+  did not touch stays as it was; if a script fails, every change is rolled back.
+- **OfficeAPI draws every page.** Slides, documents and workbooks render to PNG or PDF with its own layout engine. No
+  Microsoft Office, no LibreOffice.
+- **It lists what is wrong, and where.** For slides and Word documents, a layout report names each problem (text
+  overflow, overlap, off-slide shapes, missing fonts) and where it is, so the agent fixes it before it hands the file
+  back.
 
-It runs as a command-line tool and as an MCP server (`officeapi mcp`) for Claude, Cursor and other AI clients. Run `officeapi info` to see every conversion your build supports.
-
-| Input | Output |
-|---|---|
-| docx, doc, rtf, odt, uot | docx, odt, uot, pdf, ofd |
-| xlsx, xls, ods, uos | xlsx, ods, uos, pdf, ofd |
-| pptx, ppt, odp, uop | pptx, odp, uop, pdf, ofd |
-| pdf, ofd | docx, xlsx, pptx, odt, ods, odp, uot, uos, uop, and ofd / pdf |
-
-Formats are always taken from the file extensions. Multi-step routes (for example doc → pdf, pptx → ofd,
-ofd → docx) run automatically.
+It runs on your machine as a command-line tool and as an MCP server (`officeapi mcp`). Your files are processed
+locally and never uploaded. It also converts old .doc, .xls and .ppt files and exports PDF (see
+[Format conversion](#format-conversion)). macOS, Linux and Windows.
 
 ## Get started
 
-1. **Start the free trial.** Sign up at [officeapi.ai/account](https://officeapi.ai/account/) with Google or GitHub. The 14-day trial starts right away, no card needed. Create an API key on your account page.
+1. **Start the free trial.** Sign up at [officeapi.ai](https://officeapi.ai/account/register/) with Google or GitHub: the 14-day trial starts right away, no card needed. Create an API key on your account page.
 2. **Install** (macOS and Linux; Windows: see [below](#windows-manual-install)):
 
    ```sh
    curl -fsSL https://officeapi.ai/install.sh | sh
    ```
 
-   The script downloads the build for your system from this repository's Releases, checks it against `SHA256SUMS` and installs `officeapi` into `~/.local/bin`. It does not install fonts. Then run `officeapi fonts install` once: it downloads the 20 MB font pack that rendering, PDF / OFD output and layout checks use (see [Fonts](#fonts)).
+   The script downloads the build for your system from this repository's Releases, checks it against `SHA256SUMS` and installs `officeapi` into `~/.local/bin`. It does not install fonts. Then run `officeapi fonts install` once: it downloads the 20 MB font pack that rendering, PDF output and layout checks use (see [Fonts](#fonts)).
 3. **Activate**: run `officeapi auth login` and paste your key, or `officeapi auth login --key <key>`. On CI and servers, set `OFFICEAPI_API_KEY` instead.
 4. **Connect your AI** (Claude Code shown; other clients [here](#mcp-server-setup)):
 
@@ -51,18 +70,202 @@ ofd → docx) run automatically.
 
 Check everything with `officeapi info`: it shows the version, licence, fonts and supported conversions.
 
+## Pricing
+
+| | |
+|---|---|
+| **Subscription** (command line and MCP server) | $10 a month or $100 a year. Per person, on all your own machines; a team buys one per member. 14 days free, no card. [Details](https://officeapi.ai/pricing/) |
+| **SDK licence** (the engine inside your own product, or machines that are never online) | From $1,199, by email: [help@officeapi.ai](mailto:help@officeapi.ai). [Details](https://officeapi.ai/integrate/#sdk) |
+
 ## Contents
 
+- [Quick start](#quick-start)
+- [MCP server setup](#mcp-server-setup)
+- [Format conversion](#format-conversion)
 - [Install](#install)
 - [System requirements](#system-requirements)
 - [Fonts](#fonts)
 - [Licensing and activation](#licensing-and-activation)
-- [Quick start](#quick-start)
-- [MCP server setup](#mcp-server-setup)
 - [Versions, pinning and upgrades](#versions-pinning-and-upgrades)
 - [Troubleshooting](#troubleshooting)
-- [Pricing](#pricing)
 - [Support and links](#support-and-links)
+
+## Quick start
+
+Edit a workbook with an Office.js script, the same code an Office add-in runs:
+
+```sh
+cat > add-note.js <<'EOF'
+await Excel.run(async (context) => {
+  const sheet = context.workbook.worksheets.getActiveWorksheet();
+  sheet.getRange("A1").values = [["Checked by OfficeAPI"]];
+  await context.sync();
+  return "done";
+});
+EOF
+officeapi run budget.xlsx add-note.js --save budget-checked.xlsx
+```
+
+Without `--save`, `run` writes nothing and only prints the script's return value.
+
+Convert, render and read:
+
+```sh
+officeapi info                                   # version, license, fonts and supported conversions
+officeapi info report.doc                        # format, encryption, possible targets
+
+officeapi convert report.doc report.docx         # legacy → OOXML
+officeapi convert report.docx report.pdf         # needs fonts
+officeapi convert slides.pptx slides.odp
+officeapi convert invoice.pdf invoice.docx       # layout is rebuilt (lossy)
+officeapi convert data.xlsx data.pdf --overwrite # replace an existing output
+
+officeapi render slides.pptx --pages 1-3 --width 1280 --out-dir previews
+                                                 # writes previews/slides-pptx-p1.png ... (needs fonts)
+officeapi text contract.pdf > contract.txt
+
+officeapi decrypt locked.xlsx open.xlsx --password 'secret'
+officeapi convert plain.docx locked.docx --output-password 'secret'
+```
+
+Behavior worth knowing:
+
+- Existing output files are never overwritten unless you pass `--overwrite`.
+- Lossy or one-way conversions print `note: ...` lines on stderr; converter warnings print `warning: ...`. The exit
+  code is still 0.
+- `--json` (before or after the command) prints one JSON object on stdout, for example
+  `{"ok": false, "error": {"code": 3, "kind": "license_not_activated", "message": "...", "hint": "...", "url": "..."}}`
+  on failure.
+- `--work-dir <DIR>` sets where intermediate files go.
+- `OFFICEAPI_LOG=debug` writes logs to stderr.
+
+Run `officeapi <command> --help` for all options.
+
+## MCP server setup
+
+`officeapi mcp` runs an MCP server over stdin / stdout (`--stdio` names that transport; it is the only one and may be
+omitted). Tools: `detect`, `convert`, `render`, `extract_text`, `capabilities`, plus the AI editing tools `edit_open`,
+`edit_run`, `edit_outline`, `edit_inspect`, `edit_render`, `edit_save`, `edit_api_reference` and `edit_close`.
+
+| Tool | What it does | Annotations |
+|---|---|---|
+| `detect` | format, encryption and possible conversions of a file | read-only |
+| `convert` | convert between office formats, PDF and OFD; results flag `lossy` / `one_way` | writes a file; replaces one only with `overwrite: true` |
+| `render` | render pages to PNG (inline, or into `out_dir`) | writes PNGs only with `out_dir` |
+| `extract_text` | plain text, paged with `offset` | read-only |
+| `capabilities` | conversion matrix, fonts, license state, allowed roots; needs no license | read-only |
+| `edit_open` | open a document (`path`) or a blank one (`family`: word, excel or slide); returns a `session` | read-only (files) |
+| `edit_run` | run an Office.js script (`Word.run`, `Excel.run`, `PowerPoint.run`) in the session; rolled back on error | changes the session only |
+| `edit_outline`, `edit_inspect`, `edit_render` | structure, layout problems, PNG pages of the edited document | read-only |
+| `edit_save` | save the session as OOXML, ODF, UOF, PDF or OFD of the same family | writes a file; replaces one only with `overwrite: true` |
+| `edit_api_reference` | the supported Office.js API: an index without `topic`, a class with `topic`; answers of at most 20,000 characters, continued with `offset` | read-only |
+| `edit_close` | close the session (unsaved changes are dropped) | |
+
+Every tool carries MCP annotations and a title, and works on local files only (`openWorldHint: false`); the server
+itself contacts officeapi.ai for the subscription check and GitHub once for the font pack. Output directories that do not exist yet are created inside the allowed roots. The server's
+instructions describe the editing workflow: `edit_open` → `edit_run` → `edit_save` (check with `edit_render` /
+`edit_inspect`), reading `edit_api_reference` first.
+
+- **`--root <DIR>`** (repeatable) limits which directories the tools may read and write. The default is the server's
+  current directory, which desktop apps do not let you choose, so always pass `--root` there. Relative paths in tool
+  calls are resolved against the first root.
+- The server starts without a license. Tools that need one return error code 3 (with a link) or 53. After you run
+  `officeapi auth login` in a terminal, the next tool call succeeds; no restart is needed.
+- The server reads the same saved credentials, offline certificates and fonts as the CLI. The first render or PDF /
+  OFD export downloads the font pack in the background and returns `fonts_downloading`; retry about 30 seconds later.
+  Run `officeapi fonts install` beforehand to skip that wait.
+- If you have already run `officeapi auth login`, the `env` block below is optional. Desktop apps often do not inherit
+  variables from your shell profile, so if you set `OFFICEAPI_DATA_DIR`, `OFFICEAPI_FONT_DIR` or `OFFICEAPI_FONT_URL`
+  in your shell, set them in the MCP config too.
+- Use the absolute path of the executable; GUI apps usually do not see your shell `PATH`.
+- `--max-jobs <N>` limits concurrent conversions (default 2).
+
+In the examples, replace `/path/to/...` with real paths. On Windows use paths such as
+`C:\\Users\\<name>\\AppData\\Local\\Programs\\OfficeAPI\\officeapi.exe` (backslashes doubled in JSON).
+
+### Claude Desktop
+
+Edit `claude_desktop_config.json` (Settings → Developer → Edit Config; on macOS it is
+`~/Library/Application Support/Claude/claude_desktop_config.json`, on Windows `%APPDATA%\Claude\claude_desktop_config.json`),
+then restart Claude Desktop:
+
+```json
+{
+  "mcpServers": {
+    "officeapi": {
+      "command": "/path/to/officeapi",
+      "args": ["mcp", "--stdio", "--root", "/path/to/documents"],
+      "env": {
+        "OFFICEAPI_API_KEY": "<your-api-key>"
+      }
+    }
+  }
+}
+```
+
+Leave out `OFFICEAPI_API_KEY` if you activated with `officeapi auth login` or `officeapi auth activate`; a key in this
+file is stored in plain text.
+
+### Cursor
+
+Global: `~/.cursor/mcp.json`; per project: `.cursor/mcp.json` in the project. `${workspaceFolder}` is the project
+root and `${env:NAME}` reads an environment variable:
+
+```json
+{
+  "mcpServers": {
+    "officeapi": {
+      "type": "stdio",
+      "command": "/path/to/officeapi",
+      "args": ["mcp", "--stdio", "--root", "${workspaceFolder}"],
+      "env": {
+        "OFFICEAPI_API_KEY": "${env:OFFICEAPI_API_KEY}"
+      }
+    }
+  }
+}
+```
+
+### Claude Code
+
+```sh
+claude mcp add officeapi -- officeapi mcp --root ~/docs
+```
+
+Other MCP clients that start stdio servers work the same way: command `officeapi`, arguments
+`mcp --root <DIR>` (or `mcp --stdio --root <DIR>`).
+
+## Format conversion
+
+Old and open formats to OOXML, Office to PDF, and PDF back to editable Office documents (the layout is rebuilt, so
+this direction is lossy). Run `officeapi info` to see every conversion your build supports.
+
+| Input | Output |
+|---|---|
+| docx, doc, rtf, odt | docx, odt, pdf |
+| xlsx, xls, ods | xlsx, ods, pdf |
+| pptx, ppt, odp | pptx, odp, pdf |
+| pdf | docx, xlsx, pptx, odt, ods, odp |
+
+Formats are always taken from the file extensions. Multi-step routes (for example doc → pdf) run automatically.
+
+<details>
+<summary>Full conversion matrix, including UOF and OFD</summary>
+
+| Input | Output |
+|---|---|
+| docx, doc, rtf, odt, uot | docx, odt, uot, pdf, ofd |
+| xlsx, xls, ods, uos | xlsx, ods, uos, pdf, ofd |
+| pptx, ppt, odp, uop | pptx, odp, uop, pdf, ofd |
+| pdf, ofd | docx, xlsx, pptx, odt, ods, odp, uot, uos, uop, and ofd / pdf |
+
+Multi-step routes such as pptx → ofd and ofd → docx also run automatically. Example:
+
+```sh
+officeapi convert invoice.pdf invoice.ofd
+```
+
+</details>
 
 ## Install
 
@@ -199,12 +402,12 @@ Linux notes:
 The macOS executables are signed and notarized, and the Windows executables are code-signed.
 
 Online activation needs HTTPS access to `https://officeapi.ai` (see [Licensing](#licensing-and-activation)). Offline
-licenses never use the network. The one-time font download needs access to GitHub, or a mirror (see [Fonts](#fonts)).
+certificates never use the network. The one-time font download needs access to GitHub, or a mirror (see [Fonts](#fonts)).
 
 ## Fonts
 
-The release archives contain **no fonts**, and OfficeAPI currently does not use the fonts installed on the system
-(support for your own fonts beyond `OFFICEAPI_FONT_DIR` is not available yet). These operations need fonts:
+The release archives contain **no fonts**. OfficeAPI uses its own font pack plus any directories you list in
+`OFFICEAPI_FONT_DIR` (see below), not the fonts installed on the system. These operations need fonts:
 
 - converting to PDF or OFD (including OFD → PDF);
 - `officeapi render` and the MCP `render` / `edit_render` tools;
@@ -232,8 +435,8 @@ OfficeAPI installs the pack for you:
   continues. Progress goes to stderr.
 - The MCP server downloads in the background: the first call that needs fonts returns the error kind
   `fonts_downloading` with a hint to retry. Retry it about 30 seconds later; no restart is needed.
-- Layout checks (`inspect()` in scripts, MCP `edit_inspect`) do not download the pack yet: without it they fail with
-  `no font manager`. Run `officeapi fonts install` once after installing.
+- Layout checks (`inspect()` in scripts, MCP `edit_inspect`) need the pack installed: run `officeapi fonts install`
+  once after installing (otherwise they fail with `no font manager`).
 - `officeapi fonts install` downloads it right away. `officeapi fonts status` shows where the fonts come from and
   whether automatic download is on.
 - `OFFICEAPI_FONT_AUTO_DOWNLOAD=0` turns the automatic download off. `OFFICEAPI_FONT_URL` points at another mirror
@@ -276,12 +479,13 @@ without one.
 | Format (`format`) | `convert`, `render`, `text`, `info <file>`, `encrypt`, `decrypt`; MCP `detect`, `convert`, `render`, `extract_text` |
 | AI editing (`ai_editor`) | `run`; MCP `edit_*` tools |
 
-There are two kinds of license.
+Most users activate with an API key (online subscription). Offline certificates are covered at the end of this
+section.
 
 ### Online subscription (API key)
 
-1. Get an API key at <https://officeapi.ai/account/>. New accounts start with a 14-day free trial; no card is
-   required. Plans and prices: <https://officeapi.ai/pricing/>.
+1. Get an API key at <https://officeapi.ai/account/>. Accounts created with Google or GitHub start with a 14-day
+   free trial; no card is required. Plans and prices: <https://officeapi.ai/pricing/>.
 2. Activate:
 
    ```sh
@@ -307,7 +511,25 @@ How it works:
   download link. Upgrade to a newer version to continue.
 - `officeapi auth logout` removes the saved key and the cached online license; offline certificates are kept.
 
-### Offline license (perpetual)
+### Checking the status
+
+```sh
+officeapi auth status          # human-readable
+officeapi auth status --json   # machine-readable
+```
+
+Exit code 0 means activated, 3 means something needs your attention (the message includes a link), 53 means the
+license service could not be reached and there is no valid cached certificate. With a subscription, `auth status`
+always contacts the license service.
+
+### Offline certificates
+
+If your order came with an offline certificate file (`officeapi-OSC-….okl`), activate it with
+`officeapi auth activate <file>`; it never uses the network. For machines that are never online, ask about
+[SDK licensing](https://officeapi.ai/integrate/#sdk).
+
+<details>
+<summary>Using offline certificates</summary>
 
 An offline license is a certificate file (`officeapi-OSC-….okl`) from your order email. It never uses the network. It
 covers every version whose version month (`YYMM`) is not later than the certificate's `maxVersion`, permanently.
@@ -328,7 +550,7 @@ OfficeAPI uses it and does **not** fall back to the online subscription. To swit
 `auth activate` merges the file with certificates saved before (at most 16) and leaves the original file untouched;
 keep it as a backup.
 
-### Removing offline certificates
+**Removing offline certificates**
 
 Removing a certificate stops OfficeAPI from using it on this computer. Keep the original certificate file if you may
 need it again.
@@ -339,162 +561,15 @@ officeapi auth deactivate              # shows all saved certificates and asks b
 officeapi auth deactivate --yes        # removes all saved certificates without asking
 ```
 
-### Checking the status
-
-```sh
-officeapi auth status          # human-readable
-officeapi auth status --json   # machine-readable
-```
-
-Exit code 0 means activated, 3 means something needs your attention (the message includes a link), 53 means the
-license service could not be reached and there is no valid cached certificate. With a subscription, `auth status`
-always contacts the license service.
-
-## Quick start
-
-```sh
-officeapi info                                   # version, license, fonts and supported conversions
-officeapi info report.doc                        # format, encryption, possible targets
-
-officeapi convert report.doc report.docx         # legacy → OOXML
-officeapi convert report.docx report.pdf         # needs fonts
-officeapi convert slides.pptx slides.odp
-officeapi convert invoice.pdf invoice.docx       # layout is rebuilt (lossy)
-officeapi convert invoice.pdf invoice.ofd
-officeapi convert data.xlsx data.pdf --overwrite # replace an existing output
-
-officeapi render slides.pptx --pages 1-3 --width 1280 --out-dir previews
-                                                 # writes previews/slides-pptx-p1.png ... (needs fonts)
-officeapi text contract.pdf > contract.txt
-
-officeapi decrypt locked.xlsx open.xlsx --password 'secret'
-officeapi convert plain.docx locked.docx --output-password 'secret'
-```
-
-Behavior worth knowing:
-
-- Existing output files are never overwritten unless you pass `--overwrite`.
-- Lossy or one-way conversions print `note: ...` lines on stderr; converter warnings print `warning: ...`. The exit
-  code is still 0.
-- `--json` (before or after the command) prints one JSON object on stdout, for example
-  `{"ok": false, "error": {"code": 3, "kind": "license_not_activated", "message": "...", "hint": "...", "url": "..."}}`
-  on failure.
-- `--work-dir <DIR>` sets where intermediate files go.
-- `OFFICEAPI_LOG=debug` writes logs to stderr.
-
-AI editing with an Office.js script (requires a plan that includes AI editing):
-
-```sh
-cat > add-note.js <<'EOF'
-await Excel.run(async (context) => {
-  const sheet = context.workbook.worksheets.getActiveWorksheet();
-  sheet.getRange("A1").values = [["Checked by OfficeAPI"]];
-  await context.sync();
-  return "done";
-});
-EOF
-officeapi run budget.xlsx add-note.js --save budget-checked.xlsx
-```
-
-Without `--save`, `run` writes nothing and only prints the script's return value.
-
-Run `officeapi <command> --help` for all options.
-
-## MCP server setup
-
-`officeapi mcp` runs an MCP server over stdin / stdout (`--stdio` names that transport; it is the only one and may be
-omitted). Tools: `detect`, `convert`, `render`, `extract_text`, `capabilities`, plus the AI editing tools `edit_open`,
-`edit_run`, `edit_outline`, `edit_inspect`, `edit_render`, `edit_save`, `edit_api_reference` and `edit_close`.
-
-| Tool | What it does | Annotations |
-|---|---|---|
-| `detect` | format, encryption and possible conversions of a file | read-only |
-| `convert` | convert between office formats, PDF and OFD; results flag `lossy` / `one_way` | writes a file; replaces one only with `overwrite: true` |
-| `render` | render pages to PNG (inline, or into `out_dir`) | writes PNGs only with `out_dir` |
-| `extract_text` | plain text, paged with `offset` | read-only |
-| `capabilities` | conversion matrix, fonts, license state, allowed roots; needs no license | read-only |
-| `edit_open` | open a document (`path`) or a blank one (`family`: word, excel or slide); returns a `session` | read-only (files) |
-| `edit_run` | run an Office.js script (`Word.run`, `Excel.run`, `PowerPoint.run`) in the session; rolled back on error | changes the session only |
-| `edit_outline`, `edit_inspect`, `edit_render` | structure, layout problems, PNG pages of the edited document | read-only |
-| `edit_save` | save the session as OOXML, ODF, UOF, PDF or OFD of the same family | writes a file; replaces one only with `overwrite: true` |
-| `edit_api_reference` | the supported Office.js API: an index without `topic`, a class with `topic`; answers of at most 20,000 characters, continued with `offset` | read-only |
-| `edit_close` | close the session (unsaved changes are dropped) | |
-
-Every tool carries MCP annotations and a title, and works on local files only (`openWorldHint: false`); the server
-itself contacts officeapi.ai for the subscription check and GitHub once for the font pack. Output directories that do not exist yet are created inside the allowed roots. The server's
-instructions describe the editing workflow: `edit_open` → `edit_run` → `edit_save` (check with `edit_render` /
-`edit_inspect`), reading `edit_api_reference` first.
-
-- **`--root <DIR>`** (repeatable) limits which directories the tools may read and write. The default is the server's
-  current directory, which desktop apps do not let you choose, so always pass `--root` there. Relative paths in tool
-  calls are resolved against the first root.
-- The server starts without a license. Tools that need one return error code 3 (with a link) or 53. After you run
-  `officeapi auth login` in a terminal, the next tool call succeeds; no restart is needed.
-- The server reads the same saved credentials, offline certificates and fonts as the CLI. The first render or PDF /
-  OFD export downloads the font pack in the background and returns `fonts_downloading`; retry about 30 seconds later.
-  Run `officeapi fonts install` beforehand to skip that wait.
-- If you have already run `officeapi auth login`, the `env` block below is optional. Desktop apps often do not inherit
-  variables from your shell profile, so if you set `OFFICEAPI_DATA_DIR`, `OFFICEAPI_FONT_DIR` or `OFFICEAPI_FONT_URL`
-  in your shell, set them in the MCP config too.
-- Use the absolute path of the executable; GUI apps usually do not see your shell `PATH`.
-- `--max-jobs <N>` limits concurrent conversions (default 2).
-
-In the examples, replace `/path/to/...` with real paths. On Windows use paths such as
-`C:\\Users\\<name>\\AppData\\Local\\Programs\\OfficeAPI\\officeapi.exe` (backslashes doubled in JSON).
-
-### Claude Desktop
-
-Edit `claude_desktop_config.json` (Settings → Developer → Edit Config; on macOS it is
-`~/Library/Application Support/Claude/claude_desktop_config.json`, on Windows `%APPDATA%\Claude\claude_desktop_config.json`),
-then restart Claude Desktop:
-
-```json
-{
-  "mcpServers": {
-    "officeapi": {
-      "command": "/path/to/officeapi",
-      "args": ["mcp", "--stdio", "--root", "/path/to/documents"],
-      "env": {
-        "OFFICEAPI_API_KEY": "<your-api-key>"
-      }
-    }
-  }
-}
-```
-
-Leave out `OFFICEAPI_API_KEY` if you activated with `officeapi auth login` or `officeapi auth activate`; a key in this
-file is stored in plain text.
-
-### Cursor
-
-Global: `~/.cursor/mcp.json`; per project: `.cursor/mcp.json` in the project. `${workspaceFolder}` is the project
-root and `${env:NAME}` reads an environment variable:
-
-```json
-{
-  "mcpServers": {
-    "officeapi": {
-      "type": "stdio",
-      "command": "/path/to/officeapi",
-      "args": ["mcp", "--stdio", "--root", "${workspaceFolder}"],
-      "env": {
-        "OFFICEAPI_API_KEY": "${env:OFFICEAPI_API_KEY}"
-      }
-    }
-  }
-}
-```
-
-### Claude Code
-
-```sh
-claude mcp add officeapi -- officeapi mcp --root ~/docs
-```
-
-Other MCP clients that start stdio servers work the same way: command `officeapi`, arguments
-`mcp --root <DIR>` (or `mcp --stdio --root <DIR>`).
+</details>
 
 ## Versions, pinning and upgrades
+
+Calendar versions (`YYMM.MINOR.PATCH`). With a subscription, use `latest` and upgrade regularly; in CI, pin a full
+version.
+
+<details>
+<summary>Version scheme, pinning and upgrades</summary>
 
 Versions are calendar versions `YYMM.MINOR.PATCH`: `YYMM` is the UTC year and month of the release, `MINOR` counts
 feature releases and `PATCH` fix releases within that month. Example: `2612.1.0` is a feature release from December
@@ -503,7 +578,7 @@ feature releases and `PATCH` fix releases within that month. Example: `2612.1.0`
 - `latest` (`releases/latest`, the install script default) is the newest regular release.
 - Exception fixes such as `2612.1.1-rc.1` are published only for severe problems (security, data loss) on an older
   month line. They are marked as pre-releases and never become `latest`. Install them only if you stay on that month
-  line, for example because of an offline license.
+  line, for example because of an offline certificate.
 - Installing by month (`OFFICEAPI_VERSION=2612`) picks the newest release whose version month is at most that month,
   including exception fixes. If that month has no release, the newest earlier one is used.
 
@@ -512,7 +587,7 @@ Which version to use:
 | You have | Recommendation |
 |---|---|
 | Online subscription | Use `latest` and upgrade regularly: each version works with a subscription for 12 months from its release date. |
-| Offline (perpetual) license | Install by the `maxVersion` month of your certificate (`OFFICEAPI_VERSION=<YYMM>`) or pin a full version. Do not use `latest`: a newer version outside your certificate exits with code 3 (`license_version_not_covered`). |
+| Offline certificate | Install by the `maxVersion` month of your certificate (`OFFICEAPI_VERSION=<YYMM>`) or pin a full version. Do not use `latest`: a newer version outside your certificate exits with code 3 (`license_version_not_covered`). |
 | CI pipelines and Dockerfiles | Pin a full version, for example `OFFICEAPI_VERSION=2612.1.0` or `.../releases/download/v2612.1.0/<file>`, and keep `SHA256SUMS` verification. Run `officeapi fonts install` in the image build so the first job does not download fonts. |
 
 To upgrade, run the install script again (or download the new archive and replace the executable), then check
@@ -521,9 +596,16 @@ To upgrade, run the install script again (or download the new archive and replac
 Releases are never deleted. A release that turns out to be broken is changed to a pre-release, so `latest` falls back
 to the previous version.
 
+</details>
+
 ## Troubleshooting
 
 ### Exit codes
+
+On failure, stderr shows `error: <message>`, often followed by `hint: <what to do>` and `see: <link>`.
+
+<details>
+<summary>All exit codes</summary>
 
 | Code | Meaning | `kind` in `--json` output |
 |---|---|---|
@@ -536,7 +618,7 @@ to the previous version.
 | 12 | Unsupported: conversion direction, writing doc / xls / ppt / rtf, rendering PDF / OFD | `unsupported` |
 | 53 | Online subscription: the license service is unreachable, returned an unexpected answer or rate-limited the request, and there is no valid cached certificate | `license_service_unreachable`, `license_service_unavailable`, `license_rate_limited`, `license_unreachable` |
 
-On failure, stderr shows `error: <message>`, often followed by `hint: <what to do>` and `see: <link>`.
+</details>
 
 ### Fonts missing or not downloaded
 
@@ -595,14 +677,6 @@ never need the network.
 Release executables are signed (and notarized on macOS), so no prompt is expected. If macOS still blocks an executable
 you copied from elsewhere, check its signature with `codesign -dv --verbose=2 "$(command -v officeapi)"` and download
 it again from the Releases page.
-
-## Pricing
-
-| | |
-|---|---|
-| **Subscription** (command line and MCP) | $10 a month or $100 a year, per person. 14 days free, no card. [Details](https://officeapi.ai/pricing/) |
-| **SDK licence** (the engine inside your own product) | By email: [help@officeapi.ai](mailto:help@officeapi.ai). [Details](https://officeapi.ai/pricing/) |
-| **Offline (perpetual) licence** | For machines that cannot reach the internet. Write to [help@officeapi.ai](mailto:help@officeapi.ai). |
 
 ## Support and links
 
