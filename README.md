@@ -48,10 +48,15 @@ officeapi auth login                              # paste the API key from your 
 claude mcp add officeapi -- officeapi mcp         # connect Claude Code
 ```
 
-The installer also fetches the font pack (about 20 MB). Set `OFFICEAPI_SKIP_FONTS=1` to skip it.
+On Windows (x64 and ARM64), install from PowerShell instead of the first line, then open a new terminal for the
+other two:
 
-On Windows, download the zip for your CPU from [Releases](https://github.com/officesdk/OfficeAPI/releases), check it
-against `SHA256SUMS`, unzip it, add the folder to your `PATH` and run `officeapi fonts install`.
+```powershell
+powershell -ExecutionPolicy Bypass -c "irm https://officeapi.ai/install.ps1 | iex"
+```
+
+The installer also fetches the font pack (about 20 MB). Set `OFFICEAPI_SKIP_FONTS=1` to skip it. Manual downloads for
+every platform are on [Releases](https://github.com/officesdk/OfficeAPI/releases).
 
 Or run a script yourself:
 
