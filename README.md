@@ -44,13 +44,14 @@ One binary, no dependencies. No Microsoft Office, no LibreOffice, no browser.
 
 ```sh
 curl -fsSL https://officeapi.ai/install.sh | sh   # macOS and Linux
-officeapi fonts install                           # optional: fonts your machine is missing (about 20 MB)
 officeapi auth login                              # paste the API key from your officeapi.ai account
 claude mcp add officeapi -- officeapi mcp         # connect Claude Code
 ```
 
+The installer also fetches the font pack (about 20 MB). Set `OFFICEAPI_SKIP_FONTS=1` to skip it.
+
 On Windows, download the zip for your CPU from [Releases](https://github.com/officesdk/OfficeAPI/releases), check it
-against `SHA256SUMS`, unzip it and add the folder to your `PATH`.
+against `SHA256SUMS`, unzip it, add the folder to your `PATH` and run `officeapi fonts install`.
 
 Or run a script yourself:
 
