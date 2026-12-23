@@ -62,7 +62,22 @@ officeapi render deck-fixed.pptx --out-dir previews
 Setup for Cursor, Claude Desktop and other MCP clients, the command reference and troubleshooting are in the
 documentation at [officeapi.ai/docs](https://officeapi.ai/docs/).
 
+## When to use OfficeAPI
+
+| You use today | It is enough when | Use OfficeAPI when |
+| --- | --- | --- |
+| [python-pptx](https://github.com/scanny/python-pptx) | You generate simple decks from data and don't need to see them | You edit decks people already made and need PNG or PDF of each slide and a text-overflow report ([more](https://officeapi.ai/alternatives/python-pptx/)) |
+| [OfficeCLI](https://github.com/iOfficeAI/OfficeCLI) | You want free and open source and mostly create new files | You need PDF export, old .ppt and .doc files, Office.js scripts, or slide previews closer to PowerPoint ([more](https://officeapi.ai/alternatives/officecli/)) |
+| LibreOffice headless, unoconv | You need a free converter for many formats | You want PPTX to PDF and PNG on a server with one program, and a note when a font is missing ([more](https://officeapi.ai/alternatives/libreoffice-headless/)) |
+
+In our tests, slide previews scored 0.978 similarity to PowerPoint's own export (LibreOffice 0.925, OfficeCLI 0.830; one
+table slide, 16 December 2026), and four slides rendered to PNG in 0.19 s against 3.58 s for LibreOffice (median of 5
+runs, 21 December 2026). Method: [officeapi.ai/compare](https://officeapi.ai/compare/).
+
+Pricing: 14-day free trial, then $10/month ([pricing](https://officeapi.ai/pricing/)).
+
 ## Support
 
 Questions: [help@officeapi.ai](mailto:help@officeapi.ai). Bugs: open an issue ([SUPPORT.md](SUPPORT.md)). Security:
-[SECURITY.md](SECURITY.md). License: [LICENSE](LICENSE).
+[SECURITY.md](SECURITY.md). License: [LICENSE](LICENSE). Also listed on
+[Glama](https://glama.ai/mcp/servers/officesdk/OfficeAPI).
