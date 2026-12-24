@@ -1,0 +1,134 @@
+# For each OfficeAPI CLI release: attach the .mcpb bundles (darwin-arm64, darwin-x64, windows-x64),
+# then publish to the MCP Registry (ai.officeapi/officeapi). Nothing is uploaded until all three
+# bundles pass their tests, and nothing is published until all three are uploaded.
+# The steps live in mcp-registry/sync-registry.sh; every step is safe to run again.
+# Secret: MCP_REGISTRY_PRIVATE_KEY, the Ed25519 key (hex) behind
+# https://officeapi.ai/.well-known/mcp-registry-auth.
+name: MCP Registry
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag, e.g. v2612.1.2 (must be the Latest release)
+        required: true
+        type: string
+      dry_run:
+        description: Build and check only; do not upload or publish
+        type: boolean
+        default: false
+
+permissions:
+  contents: read # only the upload job can write
+
+concurrency:
+  group: mcp-registry
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  TAG: ${{ inputs.tag || github.event.release.tag_name }}
+  DRY_RUN: ${{ inputs.dry_run && '1' || '0' }}
+
+jobs:
+  bundle:
+    # Skip prereleases and other releases such as officeapi-fonts-v1.
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (!github.event.release.prerelease && startsWith(github.event.release.tag_name, 'v'))
+    runs-on: macos-15 # Apple silicon, with Rosetta for the darwin-x64 bundle
+    timeout-minutes: 60
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.repository.default_branch }} # a re-run picks up fixes
+          persist-credentials: false
+      - name: Check the tag
+        run: mcp-registry/sync-registry.sh check
+      - name: Wait for the release files
+        run: mcp-registry/sync-registry.sh wait
+      - name: Install tools
+        run: mcp-registry/sync-registry.sh tools
+      - name: Build and test the bundles
+        run: mcp-registry/sync-registry.sh bundle
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: bundles
+          path: |
+            work/out/*.mcpb
+            work/out/tested.sha256
+          if-no-files-found: error
+          compression-level: 0 # already compressed
+          retention-days: 3
+          overwrite: true # when the job is run again
+
+  windows:
+    needs: bundle
+    runs-on: windows-2025
+    timeout-minutes: 20
+    outputs:
+      sha256: ${{ steps.test.outputs.sha256 }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.repository.default_branch }} # a re-run picks up fixes
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: bundles
+          path: work/out
+      - name: Start the bundle on Windows
+        id: test
+        run: python -I mcp-registry/windows_test.py work/out/officeapi-mcp-windows-x64.mcpb "${TAG#v}" work/windows
+
+  upload:
+    needs: [bundle, windows]
+    runs-on: macos-15
+    timeout-minutes: 30
+    permissions:
+      contents: write # attach the .mcpb files to the release
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.repository.default_branch }} # a re-run picks up fixes
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: bundles
+          path: work/out
+      - name: Upload the bundles
+        env:
+          GH_TOKEN: ${{ github.token }}
+          WINDOWS_TESTED_SHA256: ${{ needs.windows.outputs.sha256 }}
+        run: mcp-registry/sync-registry.sh upload
+
+  publish:
+    needs: upload
+    runs-on: macos-15
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.repository.default_branch }} # a re-run picks up fixes
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: bundles
+          path: work/out
+      - name: Install mcp-publisher
+        run: mcp-registry/sync-registry.sh publisher
+      - name: Write and validate server.json
+        run: mcp-registry/sync-registry.sh server-json
+      - name: Publish
+        env:
+          MCP_PRIVATE_KEY: ${{ secrets.MCP_REGISTRY_PRIVATE_KEY }}
+        run: mcp-registry/sync-registry.sh publish
+      - name: Confirm the registry's latest version
+        run: mcp-registry/sync-registry.sh confirm

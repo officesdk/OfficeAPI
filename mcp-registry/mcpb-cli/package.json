@@ -1,0 +1,6 @@
+{
+  "name": "officeapi-mcpb-cli",
+  "private": true,
+  "description": "Pins the mcpb packer (and its dependencies, via package-lock.json) used by build-mcpb.sh.",
+  "dependencies": { "@anthropic-ai/mcpb": "2.1.2" }
+}
