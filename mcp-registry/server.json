@@ -1,0 +1,42 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "ai.officeapi/officeapi",
+  "title": "OfficeAPI",
+  "description": "Convert, render, read and edit Word, Excel and PowerPoint files locally.",
+  "version": "2612.1.2",
+  "websiteUrl": "https://officeapi.ai",
+  "repository": {
+    "url": "https://github.com/officesdk/OfficeAPI",
+    "source": "github",
+    "id": "1469921626"
+  },
+  "icons": [
+    {
+      "src": "https://officeapi.ai/icon-512.png",
+      "mimeType": "image/png",
+      "sizes": [
+        "512x512"
+      ]
+    }
+  ],
+  "packages": [
+    {
+      "registryType": "mcpb",
+      "identifier": "https://github.com/officesdk/OfficeAPI/releases/download/v2612.1.2/officeapi-mcp-darwin-arm64.mcpb",
+      "version": "2612.1.2",
+      "fileSha256": "03125ac521dd8f8819be1fea9587b5122f29eded7a95ef7af9bb3de05a25f317",
+      "transport": {
+        "type": "stdio"
+      },
+      "environmentVariables": [
+        {
+          "name": "OFFICEAPI_API_KEY",
+          "description": "OfficeAPI API key from https://officeapi.ai/account/ (14-day free trial, no card required). Not needed if this computer is already activated with `officeapi auth login`.",
+          "isRequired": false,
+          "isSecret": true,
+          "format": "string"
+        }
+      ]
+    }
+  ]
+}

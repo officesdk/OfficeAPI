@@ -1,0 +1,82 @@
+{
+  "$schema": "https://raw.githubusercontent.com/modelcontextprotocol/mcpb/main/schemas/mcpb-manifest-v0.3.schema.json",
+  "manifest_version": "0.3",
+  "name": "officeapi",
+  "display_name": "OfficeAPI",
+  "version": "2612.1.2",
+  "description": "Convert, render, read and edit Word, Excel and PowerPoint files on your own machine.",
+  "long_description": "OfficeAPI is a native document engine that runs locally. It gives Claude tools to:\n\n- **convert** doc/xls/ppt/rtf to docx/xlsx/pptx, between OOXML, ODF and UOF, and to and from PDF and OFD\n- **render** pages and slides to PNG so Claude can check the layout\n- **extract_text** from office documents, PDF and OFD\n- **edit** documents with Office.js scripts (`edit_open` → `edit_run` → `edit_inspect` / `edit_render` → `edit_save`), including new blank documents\n\nDocuments are processed on your computer and are not uploaded. The tools can only read and write inside the folder you choose below.\n\nOfficeAPI needs a license. Get an API key with a 14-day free trial (no card required) at https://officeapi.ai/account/ and paste it below. The key is checked online with officeapi.ai. If you have already activated OfficeAPI on this computer with `officeapi auth login`, you can leave the key empty.",
+  "author": {
+    "name": "OfficeAPI",
+    "email": "help@officeapi.ai",
+    "url": "https://officeapi.ai"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/officesdk/OfficeAPI"
+  },
+  "homepage": "https://officeapi.ai",
+  "documentation": "https://officeapi.ai/docs/",
+  "support": "mailto:help@officeapi.ai",
+  "icon": "icon.png",
+  "server": {
+    "type": "binary",
+    "entry_point": "bin/officeapi",
+    "mcp_config": {
+      "command": "${__dirname}/bin/officeapi",
+      "args": ["mcp", "--root", "${user_config.workspace}"],
+      "env": {
+        "OFFICEAPI_API_KEY": "${user_config.api_key}"
+      },
+      "platform_overrides": {
+        "win32": {
+          "command": "${__dirname}/bin/officeapi.exe"
+        }
+      }
+    }
+  },
+  "tools": [
+    { "name": "capabilities", "description": "Show the conversion matrix, readable formats, font status, license status, allowed folders and limits. Works without a license." },
+    { "name": "detect", "description": "Identify a document: format, family, encryption, whether the content matches the extension, and the formats it can be converted to." },
+    { "name": "convert", "description": "Convert a document to another format: legacy office to OOXML/ODF/UOF, OOXML <-> ODF/UOF, office -> PDF/OFD, PDF/OFD -> office." },
+    { "name": "render", "description": "Render pages or slides of an office document to PNG to check the layout visually." },
+    { "name": "extract_text", "description": "Extract the plain text of a document (office formats, PDF and OFD), paged for long documents." },
+    { "name": "edit_open", "description": "Open a document (or a blank word, excel or slide document) for AI editing with Office.js scripts and start a session." },
+    { "name": "edit_run", "description": "Run a Word.run, Excel.run or PowerPoint.run script in an edit session; errors roll the document back." },
+    { "name": "edit_outline", "description": "Outline of the document in an edit session: paragraphs and tables, sheets and ranges, or slides and shapes." },
+    { "name": "edit_inspect", "description": "Check the edited document for layout problems such as overflowing text, overlaps and missing fonts, with suggested fixes." },
+    { "name": "edit_render", "description": "Render pages or slides of the edited document to PNG." },
+    { "name": "edit_save", "description": "Save the edited document as OOXML, ODF, UOF, PDF or OFD inside the allowed folder." },
+    { "name": "edit_api_reference", "description": "The Office.js API members the editor implements for word, excel or slide, with signatures." },
+    { "name": "edit_close", "description": "Close an edit session and free its memory." }
+  ],
+  "tools_generated": false,
+  "keywords": ["office", "docx", "xlsx", "pptx", "pdf", "word", "excel", "powerpoint", "convert", "render", "office.js", "ofd"],
+  "license": "Proprietary",
+  "privacy_policies": ["https://officeapi.ai/privacy/"],
+  "compatibility": {
+    "platforms": ["darwin"]
+  },
+  "user_config": {
+    "workspace": {
+      "type": "directory",
+      "title": "Allowed folder",
+      "description": "OfficeAPI can only read and write documents inside this folder (and its subfolders).",
+      "required": true,
+      "default": "${HOME}/Documents"
+    },
+    "api_key": {
+      "type": "string",
+      "title": "OfficeAPI API key",
+      "description": "From https://officeapi.ai/account/ (14-day free trial, no card required). Leave empty if this computer is already activated with `officeapi auth login`.",
+      "sensitive": true,
+      "required": false,
+      "default": ""
+    }
+  },
+  "_meta": {
+    "ai.officeapi": {
+      "platform": "darwin-arm64"
+    }
+  }
+}
