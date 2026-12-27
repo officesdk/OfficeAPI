@@ -1,5 +1,7 @@
 # OfficeAPI: edit PowerPoint, Word and Excel files from an AI agent or the command line
 
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-officesdk-officeapi-c0f7818f/badge.svg)](https://www.tensorblock.co/mcp/servers/github-officesdk-officeapi-c0f7818f)
+
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/logo-dark.svg">
   <img src="assets/logo-light.svg" alt="OfficeAPI" width="260">
