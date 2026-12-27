@@ -43,7 +43,7 @@ software: this repository holds the releases and documentation, not the source c
   them before it hands the file back.
 - **Office.js, the API your agent already knows.** The same scripts as a Microsoft Office add-in (`PowerPoint.run`,
   `Word.run`, `Excel.run`). No new commands to learn.
-- **One binary, no dependencies.** A command-line tool and an MCP server in one file. No Office, LibreOffice,
+- **One binary.** A command-line tool and an MCP server in one file. No Office, LibreOffice,
   headless browser, Python or Java underneath. Your files stay on your machine. macOS, Linux and Windows.
 
 ## Get started
@@ -53,6 +53,10 @@ software: this repository holds the releases and documentation, not the source c
    ```sh
    curl -fsSL https://officeapi.ai/install.sh | sh
    ```
+
+   On a minimal Linux image (Docker, CI), install these system packages first. Debian and Ubuntu:
+   `apt-get update && apt-get install -y libfontconfig1 libfreetype6`. RHEL and Amazon Linux:
+   `dnf install -y fontconfig freetype tar gzip`.
 
    On Windows (x64 and ARM64), run this in PowerShell, then open a new terminal:
 
@@ -169,7 +173,8 @@ OfficeAPI's own engine, on your computer, on a server or in CI. See
 ### How do I render PPTX to PNG on a server without LibreOffice?
 
 `officeapi render deck.pptx --out-dir png` writes one PNG per slide, and `officeapi convert deck.pptx deck.pdf` writes a
-PDF. Linux needs glibc 2.30 or newer, on x86_64 or ARM64. From Python, call it with `subprocess`:
+PDF. Linux needs glibc 2.30 or newer, on x86_64 or ARM64, and the fontconfig and freetype libraries
+([install commands](#get-started)). From Python, call it with `subprocess`:
 
 ```python
 import subprocess
