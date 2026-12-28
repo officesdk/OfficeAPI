@@ -96,6 +96,18 @@ The installer also fetches the font pack (about 20 MB). Set `OFFICEAPI_SKIP_FONT
 every platform are on [Releases](https://github.com/officesdk/OfficeAPI/releases). The command reference and
 troubleshooting are at [officeapi.ai/docs](https://officeapi.ai/docs/).
 
+## Use as a Claude Code plugin
+
+The plugin adds the OfficeAPI MCP server and a skill that tells Claude how to edit, render, check and save a file.
+Install the program and set `OFFICEAPI_API_KEY` as above, skip the `claude mcp add` step, and run this in Claude Code:
+
+```text
+/plugin marketplace add officesdk/OfficeAPI
+/plugin install officeapi@officeapi
+```
+
+The plugin files are in [plugins/officeapi](plugins/officeapi).
+
 ## Try it on the example deck
 
 ```sh
