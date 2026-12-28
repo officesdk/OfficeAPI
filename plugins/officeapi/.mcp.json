@@ -1,0 +1,5 @@
+{
+  "mcpServers": {
+    "officeapi": { "command": "officeapi", "args": ["mcp"] }
+  }
+}

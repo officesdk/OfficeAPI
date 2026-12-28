@@ -1,0 +1,12 @@
+{
+  "name": "officeapi",
+  "description": "OfficeAPI plugin for Claude Code: edit PowerPoint, Word and Excel files you already have.",
+  "owner": { "name": "OfficeAPI", "email": "help@officeapi.ai" },
+  "plugins": [
+    {
+      "name": "officeapi",
+      "source": "./plugins/officeapi",
+      "description": "Edit existing PowerPoint, Word and Excel files with Office.js, render pages to PNG or PDF, and check slides and Word documents for text overflow. Runs on your machine."
+    }
+  ]
+}
