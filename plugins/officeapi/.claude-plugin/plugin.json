@@ -1,0 +1,15 @@
+{
+  "name": "officeapi",
+  "displayName": "OfficeAPI",
+  "version": "0.1.0",
+  "description": "Edit existing PowerPoint, Word and Excel files with Office.js, render pages to PNG or PDF, and check slides and Word documents for text overflow. Runs on your machine.",
+  "author": { "name": "OfficeAPI", "email": "help@officeapi.ai", "url": "https://officeapi.ai" },
+  "homepage": "https://officeapi.ai/agents/",
+  "repository": "https://github.com/officesdk/OfficeAPI",
+  "license": "SEE LICENSE IN LICENSE",
+  "keywords": ["powerpoint", "word", "excel", "pptx", "docx", "xlsx", "office-js", "mcp"],
+  "icon": "./icon.png",
+  "documentationUrl": "https://officeapi.ai/docs/",
+  "privacyPolicyUrl": "https://officeapi.ai/privacy/",
+  "termsOfServiceUrl": "https://officeapi.ai/terms/"
+}
