@@ -17,6 +17,16 @@ Use it to translate a deck and keep its formatting, update the numbers in a repo
 
 4. Start Claude Code in the folder that holds your files and ask, for example: "Translate the title of slide 1 in deck.pptx into German, check the layout and save it as deck-de.pptx."
 
+## Example
+
+A translated slide where the longer German text ran over the cards and the footer, and the file Claude saved after one prompt. The red boxes mark what the layout check reported.
+
+![Before: German text runs over the cards and other text. After: the same text fits, and the cards line up.](before-after.png)
+
+```text
+Slide 2 of warehouse-de.pptx was translated into German and the text no longer fits. Fix the slide: keep all the text, keep body text at 14 pt or larger, check it when you are done, and save it as warehouse-de-fixed.pptx.
+```
+
 ## What is inside
 
 - The `edit-office-files` skill, which tells Claude how to open, edit, render, check and save a file.
