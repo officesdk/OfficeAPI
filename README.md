@@ -14,8 +14,7 @@ people already made, keep their formatting, and see the result before handing it
 
 **How to install it.** Run the installer, set your API key, connect your agent: [Get started](#get-started).
 
-14-day free trial with no card, then $10/month ([pricing](https://officeapi.ai/pricing/)). OfficeAPI is proprietary
-software: this repository holds the releases and documentation, not the source code.
+OfficeAPI is proprietary software: this repository holds the releases and documentation, not the source code.
 
 > "Translate the slide text into German and fix every text box that overflows."
 
@@ -64,7 +63,7 @@ software: this repository holds the releases and documentation, not the source c
    powershell -ExecutionPolicy Bypass -c "irm https://officeapi.ai/install.ps1 | iex"
    ```
 
-2. [Start the trial](https://officeapi.ai/) with Google or GitHub, create an API key on your
+2. Sign in at [officeapi.ai](https://officeapi.ai/) with Google or GitHub, create an API key on your
    [account page](https://officeapi.ai/account/), and set it as `OFFICEAPI_API_KEY`
    (add the line to your shell profile to keep it for new terminals):
 
@@ -196,10 +195,9 @@ subprocess.run(["officeapi", "render", "deck.pptx", "--out-dir", "png"], check=T
 See [PPTX to PDF and PNG on Linux](https://officeapi.ai/guides/pptx-to-pdf-png-linux/) and
 [detecting text overflow in .pptx files](https://officeapi.ai/guides/detect-text-overflow-pptx/).
 
-### How much does OfficeAPI cost?
+### Can I build OfficeAPI into my own product?
 
-A 14-day free trial with no card when you sign up with Google or GitHub, then $10 a month or $100 a year per person. To
-build it into your own product, see [SDK licensing](https://officeapi.ai/integrate/).
+Yes, there is an SDK for that. See [the OfficeAPI SDK](https://officeapi.ai/integrate/).
 
 ## Support
 
