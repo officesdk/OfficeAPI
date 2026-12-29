@@ -6,12 +6,33 @@ Use it to translate a deck and keep its formatting, update the numbers in a repo
 
 ## Set up
 
-1. Install the `officeapi` program and create an API key: https://officeapi.ai/docs/
-2. Set the key as `OFFICEAPI_API_KEY` in the terminal where you start Claude Code.
-3. In Claude Code, run:
+1. Install the `officeapi` program. On macOS or Linux:
+
+   ```sh
+   curl -fsSL https://officeapi.ai/install.sh | sh
+   ```
+
+   On Windows, run this in PowerShell, then open a new terminal:
+
+   ```powershell
+   powershell -ExecutionPolicy Bypass -c "irm https://officeapi.ai/install.ps1 | iex"
+   ```
+
+2. Create an API key on your [account page](https://officeapi.ai/account/). Then run this and paste the key when prompted (it is not shown as you type):
+
+   ```sh
+   officeapi auth login
+   ```
+
+   On servers and CI, set the `OFFICEAPI_API_KEY` environment variable instead.
+
+3. In Claude Code, run these two commands, one after the other:
 
    ```text
    /plugin marketplace add officesdk/OfficeAPI
+   ```
+
+   ```text
    /plugin install officeapi@officeapi
    ```
 

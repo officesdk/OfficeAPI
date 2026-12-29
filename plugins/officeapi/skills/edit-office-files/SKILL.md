@@ -7,7 +7,7 @@ compatibility: Requires the officeapi program (macOS, Linux or Windows) and an O
 
 # Edit Office files with OfficeAPI
 
-Requires the `officeapi` program and an API key in `OFFICEAPI_API_KEY`. If the OfficeAPI tools are missing or report that OfficeAPI is not activated, point the user to https://officeapi.ai/docs/ and stop.
+Requires the `officeapi` program, signed in once with `officeapi auth login` (on servers and CI, an API key in `OFFICEAPI_API_KEY`). If the OfficeAPI tools are missing or report that OfficeAPI is not activated, point the user to https://officeapi.ai/docs/ and stop.
 
 The tools read and write files inside the folder Claude Code was started in.
 
