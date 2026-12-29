@@ -53,59 +53,58 @@ OfficeAPI is proprietary software: this repository holds the releases and docume
    curl -fsSL https://officeapi.ai/install.sh | sh
    ```
 
-   On a minimal Linux image (Docker, CI), install these system packages first. Debian and Ubuntu:
-   `apt-get update && apt-get install -y libfontconfig1 libfreetype6`. RHEL and Amazon Linux:
-   `dnf install -y fontconfig freetype tar gzip`.
-
    On Windows (x64 and ARM64), run this in PowerShell, then open a new terminal:
 
    ```powershell
    powershell -ExecutionPolicy Bypass -c "irm https://officeapi.ai/install.ps1 | iex"
    ```
 
-2. Sign in at [officeapi.ai](https://officeapi.ai/) with Google or GitHub, create an API key on your
-   [account page](https://officeapi.ai/account/), and set it as `OFFICEAPI_API_KEY`
-   (add the line to your shell profile to keep it for new terminals):
+2. Sign in at [officeapi.ai](https://officeapi.ai/) with Google or GitHub and create an API key on your
+   [account page](https://officeapi.ai/account/). Then run this and paste the key when prompted (it is not shown as
+   you type):
 
    ```sh
-   export OFFICEAPI_API_KEY="paste-your-key-here"
+   officeapi auth login
    ```
 
-3. Connect Claude Code:
+   On servers and CI, set the `OFFICEAPI_API_KEY` environment variable instead.
+
+3. Connect your agent.
+
+   **Claude Code:** install the plugin. In Claude Code, run these two commands, one after the other:
+
+   ```text
+   /plugin marketplace add officesdk/OfficeAPI
+   ```
+
+   ```text
+   /plugin install officeapi@officeapi
+   ```
+
+   It adds the OfficeAPI MCP server and a skill that tells Claude how to open, edit, render, check and save a file.
+   The plugin files are in [plugins/officeapi](plugins/officeapi).
+
+   Only want the MCP server? Run this in a terminal instead. Use one or the other, not both:
 
    ```sh
-   claude mcp add officeapi --scope user -e OFFICEAPI_API_KEY="$OFFICEAPI_API_KEY" -- officeapi mcp
+   claude mcp add --scope user officeapi -- officeapi mcp
    ```
 
-   For Cursor, Claude Desktop and other MCP clients, add this to the client's MCP configuration:
+   **Cursor, Claude Desktop and other MCP clients:** add this to the client's MCP configuration:
 
    ```json
    {
      "mcpServers": {
        "officeapi": {
          "command": "officeapi",
-         "args": ["mcp"],
-         "env": { "OFFICEAPI_API_KEY": "paste-your-key-here" }
+         "args": ["mcp"]
        }
      }
    }
    ```
 
-The installer also fetches the font pack (about 20 MB). Set `OFFICEAPI_SKIP_FONTS=1` to skip it. Manual downloads for
-every platform are on [Releases](https://github.com/officesdk/OfficeAPI/releases). The command reference and
-troubleshooting are at [officeapi.ai/docs](https://officeapi.ai/docs/).
-
-## Use as a Claude Code plugin
-
-The plugin adds the OfficeAPI MCP server and a skill that tells Claude how to edit, render, check and save a file.
-Install the program and set `OFFICEAPI_API_KEY` as above, skip the `claude mcp add` step, and run this in Claude Code:
-
-```text
-/plugin marketplace add officesdk/OfficeAPI
-/plugin install officeapi@officeapi
-```
-
-The plugin files are in [plugins/officeapi](plugins/officeapi).
+Manual downloads for every platform are on [Releases](https://github.com/officesdk/OfficeAPI/releases). The command
+reference and troubleshooting are at [officeapi.ai/docs](https://officeapi.ai/docs/).
 
 ## Try it on the example deck
 
