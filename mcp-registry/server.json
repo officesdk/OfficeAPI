@@ -31,7 +31,7 @@
       "environmentVariables": [
         {
           "name": "OFFICEAPI_API_KEY",
-          "description": "OfficeAPI API key from https://officeapi.ai/account/ (14-day free trial, no card required). Not needed if this computer is already activated with `officeapi auth login`.",
+          "description": "OfficeAPI API key from https://officeapi.ai/account/. Not needed if this computer is already activated with `officeapi auth login`.",
           "isRequired": false,
           "isSecret": true,
           "format": "string"

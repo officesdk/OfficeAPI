@@ -5,7 +5,7 @@
   "display_name": "OfficeAPI",
   "version": "2612.1.2",
   "description": "Convert, render, read and edit Word, Excel and PowerPoint files on your own machine.",
-  "long_description": "OfficeAPI is a native document engine that runs locally. It gives Claude tools to:\n\n- **convert** doc/xls/ppt/rtf to docx/xlsx/pptx, between OOXML, ODF and UOF, and to and from PDF and OFD\n- **render** pages and slides to PNG so Claude can check the layout\n- **extract_text** from office documents, PDF and OFD\n- **edit** documents with Office.js scripts (`edit_open` → `edit_run` → `edit_inspect` / `edit_render` → `edit_save`), including new blank documents\n\nDocuments are processed on your computer and are not uploaded. The tools can only read and write inside the folder you choose below.\n\nOfficeAPI needs a license. Get an API key with a 14-day free trial (no card required) at https://officeapi.ai/account/ and paste it below. The key is checked online with officeapi.ai. If you have already activated OfficeAPI on this computer with `officeapi auth login`, you can leave the key empty.",
+  "long_description": "OfficeAPI is a native document engine that runs locally. It gives Claude tools to:\n\n- **convert** doc/xls/ppt/rtf to docx/xlsx/pptx, between OOXML, ODF and UOF, and to and from PDF and OFD\n- **render** pages and slides to PNG so Claude can check the layout\n- **extract_text** from office documents, PDF and OFD\n- **edit** documents with Office.js scripts (`edit_open` → `edit_run` → `edit_inspect` / `edit_render` → `edit_save`), including new blank documents\n\nDocuments are processed on your computer and are not uploaded. The tools can only read and write inside the folder you choose below.\n\nOfficeAPI needs an API key. Get one at https://officeapi.ai/account/ and paste it below. The key is checked online with officeapi.ai. If you have already activated OfficeAPI on this computer with `officeapi auth login`, you can leave the key empty.",
   "author": {
     "name": "OfficeAPI",
     "email": "help@officeapi.ai",
@@ -68,7 +68,7 @@
     "api_key": {
       "type": "string",
       "title": "OfficeAPI API key",
-      "description": "From https://officeapi.ai/account/ (14-day free trial, no card required). Leave empty if this computer is already activated with `officeapi auth login`.",
+      "description": "From https://officeapi.ai/account/. Leave empty if this computer is already activated with `officeapi auth login`.",
       "sensitive": true,
       "required": false,
       "default": ""

@@ -21,8 +21,9 @@
 # Every step can be run again. DRY_RUN=1 makes upload and publish print their commands only
 # (confirm then reports what the registry has, without failing).
 #
-# Needs an Apple silicon Mac with Rosetta, gh (GH_TOKEN), node + npm, python3, jq, curl. `publish` reads the
-# Ed25519 key (hex) from MCP_PRIVATE_KEY, or from the file named by MCP_PRIVATE_KEY_FILE.
+# `bundle` needs an Apple silicon Mac with Rosetta; the steps after it also run on Linux x64.
+# Tools: gh (GH_TOKEN), node + npm, python3, jq, curl, shasum. `publish` reads the Ed25519 key (hex)
+# from MCP_PRIVATE_KEY, or from the file named by MCP_PRIVATE_KEY_FILE.
 # Files go to WORK (default: ./work).
 set -euo pipefail
 
@@ -35,8 +36,9 @@ REGISTRY_PLATFORM=darwin-arm64   # the only bundle in server.json
 TEAM_ID=Z35T9799TW
 FONTS_TAG=officeapi-fonts-v1
 FONTS_SHA256=00c94af83681c0049170bee3c1564fd1095410d639b3d506e6debb4f96fcb799
-PUBLISHER_VERSION=1.8.41   # mcp-publisher_darwin_arm64.tar.gz
-PUBLISHER_SHA256=5cca0ffa65b5364bc36827802a3b7917aceb22184cc0c271424b999d2afd16bc
+PUBLISHER_VERSION=1.8.41   # change the sha256 values below with it
+PUBLISHER_SHA256_DARWIN_ARM64=5cca0ffa65b5364bc36827802a3b7917aceb22184cc0c271424b999d2afd16bc
+PUBLISHER_SHA256_LINUX_AMD64=19c312e8ca959461cdcd66dd64439a0cbfba0ba0ad546faf9ab2b69d66955821
 
 HERE=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 TAG=${TAG:-}
@@ -120,9 +122,14 @@ step_tools() {
 }
 
 step_publisher() {
-  local tgz=$WORK/tools/mcp-publisher.tar.gz
-  curl -fsSL --retry 3 -o "$tgz" "https://github.com/modelcontextprotocol/registry/releases/download/v$PUBLISHER_VERSION/mcp-publisher_darwin_arm64.tar.gz"
-  verify "$tgz" "$PUBLISHER_SHA256"
+  local tgz=$WORK/tools/mcp-publisher.tar.gz os sum
+  case "$(uname -s)-$(uname -m)" in
+    Darwin-arm64) os=darwin_arm64 sum=$PUBLISHER_SHA256_DARWIN_ARM64 ;;
+    Linux-x86_64) os=linux_amd64 sum=$PUBLISHER_SHA256_LINUX_AMD64 ;;
+    *) die "no pinned mcp-publisher for $(uname -s) $(uname -m)" ;;
+  esac
+  curl -fsSL --retry 3 -o "$tgz" "https://github.com/modelcontextprotocol/registry/releases/download/v$PUBLISHER_VERSION/mcp-publisher_$os.tar.gz"
+  verify "$tgz" "$sum"
   tar -xzf "$tgz" -C "$WORK/tools" mcp-publisher
   "$PUBLISHER" --version
 }
