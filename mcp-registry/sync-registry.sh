@@ -155,9 +155,19 @@ drive() {
   grep -qx 'EXIT 0' "$1/$2.txt" || die "the MCP server did not exit cleanly"
 }
 
+# Check `officeapi --version` output: accepts both the legacy `officeapi <VERSION>` format
+# (2612.1.0 / 2612.1.2 / 2612.1.3) and `officeapi <VERSION> (build YYYY.MM.N)` (1.0.4+).
+check_version_output() {
+  local out=$1 ver_re re
+  [ "$out" = "officeapi $VERSION" ] && return 0
+  ver_re=${VERSION//./\\.}
+  re="^officeapi ${ver_re} \\(build 20(2[6-9]|[3-9][0-9])\\.(0[1-9]|1[0-2])\\.[1-9][0-9]*\\)$"
+  [[ "$out" != *$'\n'* && "$out" =~ $re ]]
+}
+
 # Get and test one platform's bundle.
 bundle_one() {
-  local p=$1 dir=$WORK/$1 name archive os=darwin exe=officeapi bin sum uploaded
+  local p=$1 dir=$WORK/$1 name archive os=darwin exe=officeapi bin sum uploaded ver
   name=$(bundle_name "$p"); archive=$(archive_name "$p")
   case "$p" in windows-*) os=win32 exe=officeapi.exe ;; esac
   rm -rf "$dir"; mkdir -p "$dir/rel" "$dir/x" "$dir/ws" "$dir/home"
@@ -190,7 +200,8 @@ bundle_one() {
   cmp "$(find "$dir/rel" -type f -name "$exe")" "$bin" || die "$name: the program is not the released one"
 
   if [ "$os" = darwin ]; then
-    [ "$(HOME=$dir/home "$bin" --version)" = "officeapi $VERSION" ] || die "the bundled program is not $VERSION"
+    ver=$(HOME=$dir/home "$bin" --version)
+    check_version_output "$ver" || die "the bundled program is not $VERSION (got '$ver')"
     codesign --verify --deep --strict -R="anchor apple generic and certificate leaf[subject.OU] = \"$TEAM_ID\"" "$bin"
     check_notarized "$bin"
     drive "$dir" drive
