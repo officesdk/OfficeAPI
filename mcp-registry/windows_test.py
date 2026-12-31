@@ -3,7 +3,7 @@ bundle_drive.py. Prints the sha256 of the tested file, which `sync-registry.sh u
 
 usage: python -I windows_test.py <officeapi-mcp-windows-x64.mcpb> <version> <new work dir>
 """
-import hashlib, os, subprocess, sys, zipfile
+import hashlib, os, re, subprocess, sys, zipfile
 
 sys.stdout.reconfigure(encoding="utf-8")
 mcpb, version, work = os.path.abspath(sys.argv[1]), sys.argv[2], os.path.abspath(sys.argv[3])
@@ -33,8 +33,17 @@ def run(*cmd):
         sys.exit(f"windows_test: {os.path.basename(cmd[0])} exited with {r.returncode}")
     return out.splitlines()
 
-if run(os.path.join(root, "bin", "officeapi.exe"), "--version") != [f"officeapi {version}"]:
-    sys.exit(f"windows_test: the bundled program is not {version}")
+def is_valid_version_output(lines, expected):
+    """Accept both legacy `officeapi <VERSION>` and `officeapi <VERSION> (build YYYY.MM.N)`."""
+    pattern = (
+        rf"officeapi {re.escape(expected)}"
+        r"(?: \(build 20(?:2[6-9]|[3-9][0-9])\.(?:0[1-9]|1[0-2])\.[1-9][0-9]*\))?"
+    )
+    return len(lines) == 1 and re.fullmatch(pattern, lines[0]) is not None
+
+ver_lines = run(os.path.join(root, "bin", "officeapi.exe"), "--version")
+if not is_valid_version_output(ver_lines, version):
+    sys.exit(f"windows_test: the bundled program is not {version} (got {ver_lines!r})")
 lines = run(sys.executable, "-I", os.path.join(here, "bundle_drive.py"), root, workspace)
 if "MANIFEST TOOLS MATCH True" not in lines:
     sys.exit("windows_test: the tool list changed: update manifest.json")
